@@ -188,7 +188,7 @@
   <div id="app-shell">
     <div id="hud">
       <div class="hud-group">
-        <div class="pill gold" id="hud-lvl">LVL 1/100</div>
+        <div class="pill gold" id="hud-lvl">LVL 1/50</div>
         <div class="pill" id="hud-score">0</div>
         <div class="pill" id="hud-ammo">SHOTS 6</div>
         <div class="pill arc" id="hud-arc">⚡ 0/3</div>
@@ -217,7 +217,7 @@
       </div>
       <div id="launch-overlay" role="button" aria-label="RINGFORGE: RELIC BREAKER — Tap to Play">
         <div class="title-main">RINGFORGE: RELIC BREAKER</div>
-        <div class="title-sub">100 Levels • Thunder Climax</div>
+        <div class="title-sub">50 Levels • Thunder Climax</div>
         <div class="launch-pill">Tap to Play</div>
       </div>
       <div id="blackout"></div>
@@ -246,10 +246,10 @@
     (() => {
       const GAME_TITLE = "RINGFORGE: RELIC BREAKER";
       const CREATOR_CREDIT = "BY RITHISH";
-      const MAX_LEVEL = 100;
+      const MAX_LEVEL = 50;
       const CLIMAX_DURATION_SEC = 5.0;
-      const STORAGE_KEY = "ringforge_relic_breaker_save_v1";
-      const SEED_KEY = "ringforge_relic_breaker_player_seed_v1";
+      const STORAGE_KEY = "ringforge_relic_breaker_save_v5_50lvl";
+      const SEED_KEY = "ringforge_relic_breaker_player_seed_v5_50lvl";
 
       const stageWrap = document.getElementById("stage-wrap");
       const canvas = document.getElementById("scene");
@@ -419,19 +419,22 @@
         };
       }
 
+      function shuffleCopy(arr, rand) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
       function buildPlayerRoster() {
         const rand = mulberry32(getOrCreatePlayerSeed());
-        const pool = [];
-        for (let i = 0; i < 99; i++) {
-          const isDeep = (i % 10) >= 7;
-          pool.push(isDeep ? DEEP_30[i % DEEP_30.length] : WELL_KNOWN_70[i % WELL_KNOWN_70.length]);
-        }
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(rand() * (i + 1));
-          const tmp = pool[i];
-          pool[i] = pool[j];
-          pool[j] = tmp;
-        }
+        const well35 = shuffleCopy(WELL_KNOWN_70, rand).slice(0, 35);
+        const deep14 = shuffleCopy(DEEP_30, rand).slice(0, 14);
+        const pool = shuffleCopy(well35.concat(deep14), rand);
         pool.push(THOR_FINALE);
         return pool;
       }
@@ -439,7 +442,7 @@
       const roster = buildPlayerRoster();
       function getLevelCharacter(lvl) {
         if (lvl >= MAX_LEVEL) return THOR_FINALE;
-        return roster[Math.max(0, Math.min(98, lvl - 1))];
+        return roster[Math.max(0, Math.min(48, lvl - 1))];
       }
 
       let save = { maxUnlocked: 1, bestScore: 0, stars: 0 };
@@ -979,7 +982,8 @@
         stopBeatLoop();
         openModal(
           "OUT OF SHOTS",
-          `Level ${level} shot budget finished.\nRetry this level only — progress is kept.`,
+          `Level ${level} shot budget finished.
+Retry this level only — progress is kept.`,
           "Retry Level",
           () => setupLevel(level)
         );
@@ -1100,7 +1104,8 @@
             syncHud();
             openModal(
               `REVEALED: ${charObj.name}`,
-              `${charObj.weapon}\n+150 BONUS • Score: ${score} • Stars: ${save.stars} ⭐`,
+              `${charObj.weapon}
++150 BONUS • Score: ${score} • Stars: ${save.stars} ⭐`,
               "Next Level",
               goNext
             );
@@ -1109,7 +1114,8 @@
           () => {
             openModal(
               `IT WAS: ${charObj.name}`,
-              `${charObj.weapon}\nScore: ${score} • Stars: ${save.stars} ⭐`,
+              `${charObj.weapon}
+Score: ${score} • Stars: ${save.stars} ⭐`,
               "Next Level",
               goNext
             );
@@ -1308,496 +1314,3 @@
       }
 
       function drawTwelvePartsIntro(t) {
-        const clamped = Math.max(0, Math.min(1, t / 1.25));
-        const eased = 1 - Math.pow(1 - clamped, 3);
-        const dist = R * (1.85 - eased * 0.85);
-        ctx.save();
-        ctx.translate(cx, cy);
-        for (let i = 0; i < 12; i++) {
-          const a = (i / 12) * Math.PI * 2 + (1 - eased) * 0.48;
-          ctx.save();
-          ctx.rotate(a);
-          ctx.translate(dist, 0);
-          ctx.rotate(Math.PI * 0.5);
-          const g = ctx.createLinearGradient(-15, 0, 15, 0);
-          g.addColorStop(0, "#78350f");
-          g.addColorStop(0.5, "#fde047");
-          g.addColorStop(1, "#fffbeb");
-          ctx.fillStyle = g;
-          ctx.shadowColor = "#f59e0b";
-          ctx.shadowBlur = 12;
-          ctx.beginPath();
-          ctx.moveTo(-13, -6); ctx.lineTo(13, -6);
-          ctx.lineTo(9, 7); ctx.lineTo(-9, 7);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-        ctx.restore();
-      }
-
-      function drawCharacterEmblem(charObj, alpha = 1) {
-        if (!charObj || alpha <= 0.01) return;
-        if (charObj.emblem === "mjolnir") {
-          drawMjolnirPortrait(alpha);
-          return;
-        }
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.globalAlpha = alpha;
-        const pulse = 1 + Math.sin(spinAngle * 5) * 0.04;
-        ctx.scale(pulse, pulse);
-
-        const aura = ctx.createRadialGradient(0, 0, 10, 0, 0, R * 0.92);
-        aura.addColorStop(0, charObj.color + "88");
-        aura.addColorStop(0.65, charObj.glow + "26");
-        aura.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = aura;
-        ctx.beginPath(); ctx.arc(0, 0, R * 0.92, 0, Math.PI * 2); ctx.fill();
-
-        ctx.strokeStyle = charObj.glow;
-        ctx.shadowColor = charObj.color;
-        ctx.shadowBlur = 24;
-        ctx.lineWidth = 4;
-
-        const r = R * 0.44;
-        switch (charObj.emblem) {
-          case "shield":
-            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2); ctx.stroke();
-            ctx.fillStyle = charObj.color;
-            for (let i = 0; i < 5; i++) {
-              const a1 = (i * 2 * Math.PI) / 5 - Math.PI / 2;
-              const a2 = a1 + Math.PI / 5;
-              ctx.beginPath();
-              ctx.moveTo(Math.cos(a1) * r * 0.45, Math.sin(a1) * r * 0.45);
-              ctx.lineTo(Math.cos(a2) * r * 0.18, Math.sin(a2) * r * 0.18);
-              ctx.closePath(); ctx.fill();
-            }
-            break;
-          case "arc":
-            ctx.beginPath(); ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2); ctx.stroke();
-            break;
-          case "bow":
-            ctx.beginPath(); ctx.arc(-r * 0.25, 0, r * 0.82, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(-r * 0.72, 0); ctx.lineTo(r * 0.88, 0); ctx.stroke();
-            break;
-          case "cannon":
-            ctx.fillStyle = charObj.color;
-            ctx.fillRect(-r * 0.82, -r * 0.24, r * 1.4, r * 0.48);
-            ctx.strokeRect(-r * 0.82, -r * 0.24, r * 1.4, r * 0.48);
-            break;
-          case "staff":
-            ctx.beginPath(); ctx.moveTo(-r * 0.78, r * 0.78); ctx.lineTo(r * 0.78, -r * 0.78); ctx.stroke();
-            ctx.beginPath(); ctx.arc(r * 0.78, -r * 0.78, r * 0.24, 0, Math.PI * 2); ctx.stroke();
-            break;
-          case "gauntlet":
-            ctx.strokeRect(-r * 0.48, -r * 0.56, r * 0.96, r * 1.12);
-            ctx.beginPath(); ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2); ctx.stroke();
-            break;
-          case "web":
-            ctx.beginPath(); ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2); ctx.stroke();
-            for (let i = 0; i < 6; i++) {
-              const a = (i / 6) * Math.PI * 2;
-              ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * 0.85, Math.sin(a) * r * 0.85); ctx.stroke();
-            }
-            break;
-          case "claw":
-            for (let i = -1; i <= 1; i++) {
-              ctx.beginPath();
-              ctx.moveTo(i * r * 0.35, r * 0.72);
-              ctx.quadraticCurveTo(i * r * 0.48, 0, i * r * 0.25, -r * 0.82);
-              ctx.stroke();
-            }
-            break;
-          case "hex":
-          case "stone":
-          case "crystal":
-            ctx.beginPath();
-            for (let i = 0; i < 6; i++) {
-              const a = (i / 6) * Math.PI * 2;
-              const x = Math.cos(a) * r * 0.85, y = Math.sin(a) * r * 0.85;
-              i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-            }
-            ctx.closePath(); ctx.stroke();
-            break;
-          case "lightning":
-            ctx.beginPath();
-            ctx.moveTo(r * 0.2, -r * 0.9); ctx.lineTo(-r * 0.45, r * 0.05);
-            ctx.lineTo(r * 0.05, r * 0.05); ctx.lineTo(-r * 0.25, r * 0.9);
-            ctx.lineTo(r * 0.52, -r * 0.12); ctx.lineTo(r * 0.05, -r * 0.12);
-            ctx.closePath(); ctx.stroke();
-            break;
-          case "star":
-            ctx.beginPath();
-            for (let i = 0; i < 10; i++) {
-              const rad = i % 2 === 0 ? r * 0.9 : r * 0.38;
-              const a = (i * Math.PI) / 5 - Math.PI / 2;
-              i === 0 ? ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad) : ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
-            }
-            ctx.closePath(); ctx.stroke();
-            break;
-          case "eye":
-            ctx.beginPath();
-            ctx.moveTo(-r, 0); ctx.quadraticCurveTo(0, -r * 0.65, r, 0);
-            ctx.quadraticCurveTo(0, r * 0.65, -r, 0); ctx.stroke();
-            ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.stroke();
-            break;
-          case "horns":
-          case "helm":
-            ctx.beginPath();
-            ctx.moveTo(-r * 0.85, -r * 0.65); ctx.quadraticCurveTo(-r * 0.5, r * 0.45, 0, r * 0.72);
-            ctx.quadraticCurveTo(r * 0.5, r * 0.45, r * 0.85, -r * 0.65); ctx.stroke();
-            break;
-          case "blades":
-            ctx.beginPath(); ctx.moveTo(-r * 0.7, r * 0.6); ctx.lineTo(r * 0.7, -r * 0.7); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(r * 0.7, r * 0.6); ctx.lineTo(-r * 0.7, -r * 0.7); ctx.stroke();
-            break;
-          default:
-            ctx.beginPath(); ctx.arc(0, 0, r * 0.75, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(-r * 0.45, 0); ctx.lineTo(r * 0.45, 0); ctx.moveTo(0, -r * 0.45); ctx.lineTo(0, r * 0.45); ctx.stroke();
-        }
-
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "900 12px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(charObj.name, 0, R * 0.66);
-        ctx.restore();
-      }
-
-      function drawMjolnirPortrait(progress) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.globalAlpha = Math.min(1, progress * 1.6);
-        const pulse = 1 + Math.sin(spinAngle * 6) * 0.03;
-        ctx.scale(pulse, pulse);
-
-        const aura = ctx.createRadialGradient(0, -18, 12, 0, -18, R * 1.15);
-        aura.addColorStop(0, "rgba(56, 189, 248, 0.55)");
-        aura.addColorStop(0.55, "rgba(251, 191, 36, 0.22)");
-        aura.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = aura;
-        ctx.beginPath(); ctx.arc(0, -18, R * 1.15, 0, Math.PI * 2); ctx.fill();
-
-        ctx.shadowColor = "#38bdf8";
-        ctx.shadowBlur = 24;
-        ctx.fillStyle = "#64748b";
-        ctx.fillRect(-9, -4, 18, 92);
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 2;
-        for (let y = 16; y <= 76; y += 16) {
-          ctx.beginPath(); ctx.moveTo(-9, y); ctx.lineTo(9, y + 6); ctx.stroke();
-        }
-        ctx.fillStyle = "#fbbf24";
-        ctx.beginPath(); ctx.arc(0, 92, 12, 0, Math.PI * 2); ctx.fill();
-
-        const hg = ctx.createLinearGradient(-64, -68, 64, -6);
-        hg.addColorStop(0, "#f8fafc");
-        hg.addColorStop(0.42, "#38bdf8");
-        hg.addColorStop(0.75, "#94a3b8");
-        hg.addColorStop(1, "#fbbf24");
-        ctx.fillStyle = hg;
-        ctx.beginPath();
-        ctx.moveTo(-58, -68); ctx.lineTo(58, -68);
-        ctx.lineTo(68, -54); ctx.lineTo(68, -14);
-        ctx.lineTo(58, -4); ctx.lineTo(-58, -4);
-        ctx.lineTo(-68, -14); ctx.lineTo(-68, -54);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "#e0f2fe";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        ctx.strokeStyle = "#020617";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(-42, -52, 84, 32);
-        ctx.restore();
-      }
-
-      let lastTime = performance.now();
-      function frame(now) {
-        const dt = Math.min((now - lastTime) / 1000, 0.05);
-        lastTime = now;
-
-        ctx.fillStyle = "#000000";
-        ctx.fillRect(0, 0, W, H);
-
-        for (const p of ambient) {
-          p.x += p.vx * dt; p.y -= p.vy * dt;
-          if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
-          if (p.x < -6) p.x = W + 6;
-          if (p.x > W + 6) p.x = -6;
-          ctx.fillStyle = p.hue === "blue" ? `rgba(125,211,252,${p.alpha})` : `rgba(251,191,36,${p.alpha})`;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        }
-
-        ctx.save();
-        if (shakeTime > 0) {
-          shakeTime -= dt;
-          ctx.translate((Math.random() - 0.5) * shakeMag * 2, (Math.random() - 0.5) * shakeMag * 2);
-        }
-
-        spinAngle += (mode === "play" || mode === "climax_aim" ? 1.05 : 0.55) * dt;
-        const activeChar = revealChar || getLevelCharacter(level);
-        const ringNeon = (mode === "level_clearing" || mode === "climax_reveal") && activeChar ? activeChar.color : "#38bdf8";
-        const ringGlow = (mode === "level_clearing" || mode === "climax_reveal") && activeChar ? activeChar.glow : "#fde047";
-
-        if (mode === "intro_rune") {
-          introTimer += dt;
-          drawCenterRuneR(Math.min(1, introTimer * 1.6), 1.35);
-          if (introTimer >= 1.25) {
-            mode = "intro_parts";
-            introTimer = 0;
-            playMetalPartFit(0.95, 0.34);
-          }
-        } else if (mode === "intro_parts") {
-          introTimer += dt;
-          if (introTimer > 0.35 && !introThuds[1]) { introThuds[1] = true; playMetalPartFit(1.08, 0.34); addSparks(cx, cy, 14, 90, 240, "gold"); }
-          if (introTimer > 0.72 && !introThuds[2]) { introThuds[2] = true; playMetalPartFit(1.22, 0.36); addSparks(cx, cy, 18, 120, 280, "gold"); }
-          drawTriquetraBackdrop(R * 0.96, 0.68);
-          drawTwelvePartsIntro(introTimer);
-          if (introTimer >= 1.25) {
-            mode = "intro_title";
-            introTimer = 0;
-            titleSplash.classList.add("visible");
-            playMegaThunderBlast();
-            addShockwave(cx, cy, R * 3.0, "#38bdf8");
-            addBolts(10);
-            addSparks(cx, cy, 48, 160, 480, "blue");
-            addShake(15, 0.45);
-            flashAlpha = 0.64;
-          }
-        } else if (mode === "intro_title") {
-          introTimer += dt;
-          drawTriquetraBackdrop(R * 0.96, 0.85);
-          drawCenterRuneR(1, 1.0);
-          if (introTimer >= 2.35) {
-            titleSplash.classList.remove("visible");
-            setupLevel(save.maxUnlocked);
-          }
-        } else if (mode === "play" || mode === "climax_aim" || mode === "level_clearing") {
-          if (holdingRepulsor) {
-            holdCharge = Math.min(1, holdCharge + dt * 1.15);
-            syncHud();
-          }
-          if (runeShatterTimer > 0) runeShatterTimer = Math.max(0, runeShatterTimer - dt);
-
-          if (mode === "play") {
-            reverseTimer -= dt;
-            if (reverseTimer <= 0 && level >= 4) {
-              ringDir *= -1;
-              reverseTimer = Math.max(2.3, 4.0 - level * 0.015);
-              showStatus("SPIN REVERSED!");
-            }
-            ringAngle += ringSpeed * ringDir * dt;
-            innerAngle -= ringSpeed * 0.84 * ringDir * dt;
-            for (const g of gates) {
-              if (g.osc && !g.locked) {
-                g.phase += dt * 2.4;
-                g.angle = g.baseAngle + Math.sin(g.phase) * 0.24;
-              }
-            }
-          }
-
-          drawTriquetraBackdrop(R * 0.94, mode === "level_clearing" ? 0.95 : (mode === "climax_aim" ? 0.85 : 0.56), ringNeon, ringGlow);
-
-          if (mode === "level_clearing" && revealChar) {
-            drawCharacterEmblem(revealChar, revealAlpha);
-          }
-
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2);
-          ctx.strokeStyle = mode === "climax_aim" ? "rgba(56, 189, 248, 0.18)" : "rgba(56, 189, 248, 0.34)";
-          ctx.lineWidth = 5; ctx.stroke();
-
-          if (level === MAX_LEVEL || (level >= 8 && level % 2 === 0)) {
-            ctx.beginPath(); ctx.arc(0, 0, R * 0.72, 0, Math.PI * 2);
-            ctx.strokeStyle = "rgba(251, 191, 36, 0.22)"; ctx.lineWidth = 4; ctx.stroke();
-          }
-
-          for (const g of gates) {
-            const rad = g.layer === 1 ? R * 0.72 : R;
-            const rot = g.layer === 1 ? innerAngle : ringAngle;
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(0, 0, rad, g.angle + rot - g.width * 0.5, g.angle + rot + g.width * 0.5);
-            if (g.locked) {
-              ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 10; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 16;
-            } else if (g.decoy) {
-              ctx.setLineDash([7, 7]);
-              ctx.strokeStyle = "#f87171"; ctx.lineWidth = 7; ctx.shadowColor = "#ef4444"; ctx.shadowBlur = 12;
-            } else if (g.hitsNeeded > 1) {
-              ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 13; ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 20;
-            } else {
-              ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 11; ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 18;
-            }
-            ctx.stroke();
-            ctx.restore();
-          }
-          ctx.restore();
-
-          if (mode === "climax_aim" && !holdingRepulsor) {
-            const pulse = 1 + Math.sin(spinAngle * 5.2) * 0.1;
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.beginPath(); ctx.arc(0, 0, R * 0.42 * pulse, 0, Math.PI * 2);
-            ctx.strokeStyle = "rgba(253, 224, 71, 0.85)";
-            ctx.lineWidth = 3;
-            ctx.shadowColor = "#fbbf24";
-            ctx.shadowBlur = 22;
-            ctx.stroke();
-            ctx.fillStyle = "#fef08a";
-            ctx.font = "900 11px system-ui, sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("HOLD ᚱ", 0, R * 0.62);
-            ctx.restore();
-          }
-
-          if (holdingRepulsor) {
-            for (let k = 0; k < 3; k++) {
-              const rRing = R * (1.55 - ((holdCharge * 1.1 + k * 0.33) % 1) * 1.1);
-              ctx.save();
-              ctx.beginPath(); ctx.arc(cx, cy, Math.max(8, rRing), 0, Math.PI * 2);
-              ctx.strokeStyle = k % 2 === 0 ? "rgba(125,211,252,0.85)" : "rgba(253,224,71,0.85)";
-              ctx.lineWidth = 3;
-              ctx.stroke();
-              ctx.restore();
-            }
-          }
-
-          if (runeShatterTimer <= 0 && mode !== "level_clearing") {
-            const runeScale = mode === "climax_aim" ? (holdingRepulsor ? 1.12 + holdCharge * 0.16 : 1.08) : 0.92;
-            drawCenterRuneR(1, runeScale);
-          }
-
-          const ly = H * 0.88;
-          ctx.save();
-          ctx.beginPath(); ctx.arc(cx, ly, 15, 0, Math.PI * 2);
-          ctx.strokeStyle = mode === "climax_aim" ? "#fde047" : "#7dd3fc";
-          ctx.lineWidth = 2.4; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 14; ctx.stroke();
-          ctx.beginPath(); ctx.arc(cx, ly, 5.5, 0, Math.PI * 2); ctx.fillStyle = "#fbbf24"; ctx.fill();
-          ctx.restore();
-
-          if (shot) {
-            shot.y -= shot.speed * dt;
-            ctx.save();
-            ctx.beginPath(); ctx.arc(cx, shot.y, 9, 0, Math.PI * 2);
-            ctx.fillStyle = "#fef08a"; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 22; ctx.fill();
-            ctx.restore();
-            if (shot.y <= cy + R) { shot = null; resolveImpact(); }
-          }
-        } else if (mode === "climax_reveal") {
-          climaxTimer -= dt;
-          const progress = 1 - Math.max(0, climaxTimer) / CLIMAX_DURATION_SEC;
-          if (Math.random() < 0.25) addBolts(3);
-          drawTriquetraBackdrop(R * 0.96, 0.48, "#38bdf8", "#fde047");
-          drawMjolnirPortrait(progress);
-
-          ctx.fillStyle = "#bae6fd";
-          ctx.font = "800 13px system-ui, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(`THUNDER FINALE: ${Math.max(0, climaxTimer).toFixed(1)}s`, cx, H - 22);
-
-          if (climaxTimer <= 0) {
-            mode = "ended";
-            deck.classList.remove("visible");
-            blackout.classList.add("active");
-            setTimeout(() => {
-              openModal(
-                "GAME COMPLETED",
-                `${GAME_TITLE}\n${CREATOR_CREDIT}\nEND OF RUN • Score: ${score}`,
-                "Replay Run",
-                () => { blackout.classList.remove("active"); score = 0; repulsor = 0; setupLevel(1); }
-              );
-            }, 850);
-          }
-        } else {
-          drawTriquetraBackdrop(R * 0.92, 0.5);
-          drawCenterRuneR(0.88, 0.92);
-        }
-
-        for (let i = runePieces.length - 1; i >= 0; i--) {
-          const rp = runePieces[i];
-          rp.x += rp.vx * dt; rp.y += rp.vy * dt; rp.vy += 420 * dt;
-          rp.rot += rp.vrot * dt; rp.life -= rp.decay * dt;
-          if (rp.life <= 0) { runePieces.splice(i, 1); continue; }
-          ctx.save();
-          ctx.translate(rp.x, rp.y); ctx.rotate(rp.rot); ctx.globalAlpha = rp.life;
-          ctx.strokeStyle = rp.color; ctx.lineWidth = rp.lw; ctx.lineCap = "round";
-          ctx.shadowColor = "#fbbf24"; ctx.shadowBlur = 18;
-          ctx.beginPath(); ctx.moveTo(rp.x1, rp.y1); ctx.lineTo(rp.x2, rp.y2); ctx.stroke();
-          ctx.restore();
-        }
-
-        for (let i = blastWaves.length - 1; i >= 0; i--) {
-          const bw = blastWaves[i];
-          bw.elapsed += dt;
-          bw.life = Math.max(0, 1 - bw.elapsed / bw.duration);
-          if (bw.life <= 0) { blastWaves.splice(i, 1); continue; }
-          ctx.save();
-          ctx.globalAlpha = bw.life;
-          const grad = ctx.createLinearGradient(bw.startX, bw.startY, bw.targetX, bw.targetY);
-          grad.addColorStop(0, "#38bdf8"); grad.addColorStop(0.5, "#ffffff"); grad.addColorStop(1, "#fde047");
-          ctx.strokeStyle = grad; ctx.lineWidth = 28 * bw.life + 4;
-          ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 32;
-          ctx.beginPath(); ctx.moveTo(bw.startX, bw.startY); ctx.lineTo(bw.targetX, bw.targetY); ctx.stroke();
-          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 8 * bw.life + 2;
-          ctx.beginPath(); ctx.moveTo(bw.startX, bw.startY); ctx.lineTo(bw.targetX, bw.targetY); ctx.stroke();
-          ctx.restore();
-        }
-
-        for (let i = shockwaves.length - 1; i >= 0; i--) {
-          const sw = shockwaves[i];
-          sw.r += (sw.maxR - sw.r) * dt * 7.2; sw.life -= dt * 2.1;
-          if (sw.life <= 0) { shockwaves.splice(i, 1); continue; }
-          ctx.save(); ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-          ctx.strokeStyle = sw.color; ctx.globalAlpha = sw.life * 0.85; ctx.lineWidth = 3.5 * sw.life + 0.6; ctx.stroke(); ctx.restore();
-        }
-        for (let i = arcBeams.length - 1; i >= 0; i--) {
-          const ab = arcBeams[i];
-          ab.life -= dt * 2.7;
-          if (ab.life <= 0) { arcBeams.splice(i, 1); continue; }
-          ctx.save(); ctx.beginPath();
-          ab.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
-          ctx.strokeStyle = `rgba(125,211,252,${ab.life})`; ctx.lineWidth = 4 * ab.life + 1; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 20; ctx.stroke(); ctx.restore();
-        }
-        for (let i = bolts.length - 1; i >= 0; i--) {
-          const b = bolts[i];
-          b.life -= dt * 2.4;
-          if (b.life <= 0) { bolts.splice(i, 1); continue; }
-          ctx.save(); ctx.beginPath();
-          b.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
-          ctx.strokeStyle = `rgba(186,230,253,${b.life})`; ctx.lineWidth = 3 * b.life + 0.8; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 20; ctx.stroke(); ctx.restore();
-        }
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const sp = sparks[i];
-          sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vx *= 0.95; sp.vy *= 0.95; sp.life -= sp.decay * dt;
-          if (sp.life <= 0) { sparks.splice(i, 1); continue; }
-          ctx.fillStyle = sp.hue === "blue" ? `rgba(125,211,252,${sp.life})` : `rgba(251,191,36,${sp.life})`;
-          ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2); ctx.fill();
-        }
-        for (let i = shards.length - 1; i >= 0; i--) {
-          const sh = shards[i];
-          sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 320 * dt; sh.rot += sh.vrot * dt; sh.life -= sh.decay * dt;
-          if (sh.life <= 0) { shards.splice(i, 1); continue; }
-          ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot);
-          ctx.globalAlpha = sh.life; ctx.fillStyle = sh.color;
-          ctx.fillRect(-sh.w * 0.5, -sh.h * 0.5, sh.w, sh.h); ctx.restore();
-        }
-
-        ctx.restore();
-
-        if (flashAlpha > 0) {
-          ctx.fillStyle = `rgba(186,230,253,${flashAlpha})`;
-          ctx.fillRect(0, 0, W, H);
-          flashAlpha = Math.max(0, flashAlpha - dt * 2.3);
-        }
-        requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    })();
-  </script>
-</body>
-</html>
