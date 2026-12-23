@@ -192,7 +192,6 @@
       <div class="hud-group">
         <button class="icon-btn" id="btn-beat" type="button" title="Toggle Beat">🎵</button>
         <button class="icon-btn" id="btn-sound" type="button" title="Toggle Sound">🔊</button>
-        <button class="icon-btn" id="btn-select" type="button" title="Jump Level">☰</button>
         <button class="icon-btn" id="btn-retry" type="button" title="Retry Level">↻</button>
       </div>
     </div>
@@ -260,7 +259,6 @@
 
       const btnBeat = document.getElementById("btn-beat");
       const btnSound = document.getElementById("btn-sound");
-      const btnSelect = document.getElementById("btn-select");
       const btnRetry = document.getElementById("btn-retry");
       const btnFire = document.getElementById("btn-fire");
 
@@ -628,7 +626,6 @@
         arcBeams.push({ pts, life: 1 });
       }
 
-      // Break center R rune into distinct flying pieces
       function spawnRunePieces(scale = 1) {
         const s = R * 0.23 * scale;
         const segments = [
@@ -690,7 +687,7 @@
       }
 
       // ==================== GAME STATE ====================
-      let mode = "idle"; // idle | intro_rune | intro_parts | intro_title | play | climax_aim | climax_reveal | level_clearing | ended
+      let mode = "idle";
       let introTimer = 0, introThuds = [false, false, false, false];
       let level = 1, score = 0, combo = 0, arcCharge = 0;
       let ammo = 6, repulsor = 0, holdingRepulsor = false, holdCharge = 0;
@@ -887,7 +884,6 @@
           syncHud();
           const remaining = gates.filter(g => !g.locked && !g.decoy).length;
           if (remaining === 0) {
-            // Every level now requires pressing & releasing the center R rune to shatter it and proceed!
             mode = "climax_aim";
             repulsor = 100;
             syncHud();
@@ -1030,11 +1026,6 @@
       });
       btnRetry.addEventListener("click", () => {
         if (mode === "play" || mode === "climax_aim") setupLevel(level);
-      });
-      btnSelect.addEventListener("click", () => {
-        const val = prompt(`Jump to unlocked level (1 - ${save.maxUnlocked}):`, String(level));
-        const n = Number(val);
-        if (Number.isFinite(n) && n >= 1 && n <= save.maxUnlocked) setupLevel(Math.floor(n));
       });
 
       function drawTriquetraBackdrop(radius, alpha = 1) {
@@ -1317,7 +1308,6 @@
           }
           ctx.restore();
 
-          // Visual cue halo when ready to press & release the center R rune
           if (mode === "climax_aim" && !holdingRepulsor) {
             const pulse = 1 + Math.sin(spinAngle * 5.2) * 0.1;
             ctx.save();
@@ -1398,7 +1388,6 @@
           drawCenterRuneR(0.88, 0.92);
         }
 
-        // Shattered R rune pieces
         for (let i = runePieces.length - 1; i >= 0; i--) {
           const rp = runePieces[i];
           rp.x += rp.vx * dt;
@@ -1423,7 +1412,6 @@
           ctx.restore();
         }
 
-        // Full Energy Blast beam
         for (let i = blastWaves.length - 1; i >= 0; i--) {
           const bw = blastWaves[i];
           bw.elapsed += dt;
