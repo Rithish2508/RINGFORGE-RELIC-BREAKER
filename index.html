@@ -99,7 +99,7 @@
       position: absolute; inset: 0; z-index: 20; pointer-events: none;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
       padding-top: 12%; opacity: 0; transform: scale(0.92);
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
     #title-splash.visible { opacity: 1; transform: scale(1); }
     .splash-word {
@@ -112,6 +112,11 @@
     .splash-tag {
       margin-top: 6px; font-size: 11px; letter-spacing: 0.3em;
       text-transform: uppercase; color: #bae6fd;
+    }
+    .splash-by {
+      margin-top: 5px; font-size: 10px; letter-spacing: 0.28em;
+      text-transform: uppercase; color: rgba(253, 230, 138, 0.85);
+      font-weight: 700;
     }
 
     #status-badge {
@@ -206,6 +211,7 @@
       <div id="title-splash">
         <div class="splash-word">RUNE LORD THUNDER RINGS</div>
         <div class="splash-tag">Asgardian Lock Protocol</div>
+        <div class="splash-by">BY RITHESH</div>
       </div>
       <div id="launch-overlay" role="button" aria-label="RUNE LORD THUNDER RINGS — Tap to Play">
         <div class="title-main">RUNE LORD THUNDER RINGS</div>
@@ -1246,7 +1252,7 @@
           introTimer += dt;
           drawTriquetraBackdrop(R * 0.96, 0.85);
           drawCenterRuneR(1, 1.0);
-          if (introTimer >= 1.55) {
+          if (introTimer >= 2.35) {
             titleSplash.classList.remove("visible");
             setupLevel(save.maxUnlocked);
           }
