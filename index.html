@@ -180,7 +180,6 @@
       background: rgba(30, 41, 59, 0.95); color: #e2e8f0;
       border: 1px solid rgba(148, 163, 184, 0.42);
     }
-    .modal-btn.full { width: 100%; flex: none; margin-top: 8px; }
 
     #blackout {
       position: absolute; inset: 0; z-index: 35; background: #000000;
@@ -286,9 +285,10 @@
       const modalPrimary = document.getElementById("modal-primary");
       const modalSecondary = document.getElementById("modal-secondary");
 
-      // ==================== 70/30 MARVEL ROSTER & PER-PLAYER SEED ====================
+      // ==================== 70/30 MARVEL ROSTER & SIGNATURE WEAPONS ====================
       const THOR_FINALE = {
         name: "THOR",
+        weapon: "MJOLNIR",
         emblem: "mjolnir",
         color: "#38bdf8",
         glow: "#fde047",
@@ -296,109 +296,109 @@
       };
 
       const WELL_KNOWN_70 = [
-        { name: "IRON MAN", emblem: "arc", color: "#ef4444", glow: "#facc15" },
-        { name: "CAPTAIN AMERICA", emblem: "shield", color: "#2563eb", glow: "#e2e8f0" },
-        { name: "HULK", emblem: "fist", color: "#22c55e", glow: "#bef264" },
-        { name: "BLACK WIDOW", emblem: "hourglass", color: "#dc2626", glow: "#f8fafc" },
-        { name: "HAWKEYE", emblem: "arrow", color: "#7e22ce", glow: "#c084fc" },
-        { name: "SPIDER-MAN", emblem: "web", color: "#e11d48", glow: "#38bdf8" },
-        { name: "DOCTOR STRANGE", emblem: "eye", color: "#f59e0b", glow: "#34d399" },
-        { name: "BLACK PANTHER", emblem: "claw", color: "#6366f1", glow: "#a855f7" },
-        { name: "SCARLET WITCH", emblem: "hex", color: "#e11d48", glow: "#fb7185" },
-        { name: "VISION", emblem: "stone", color: "#eab308", glow: "#f43f5e" },
-        { name: "CAPTAIN MARVEL", emblem: "star", color: "#f97316", glow: "#38bdf8" },
-        { name: "LOKI", emblem: "horns", color: "#10b981", glow: "#fde047" },
-        { name: "THANOS", emblem: "gauntlet", color: "#9333ea", glow: "#fbbf24" },
-        { name: "DEADPOOL", emblem: "blades", color: "#b91c1c", glow: "#1e293b" },
-        { name: "WOLVERINE", emblem: "claw", color: "#eab308", glow: "#38bdf8" },
-        { name: "GROOT", emblem: "branch", color: "#84cc16", glow: "#d97706" },
-        { name: "ROCKET", emblem: "crosshair", color: "#ea580c", glow: "#fdba74" },
-        { name: "STAR-LORD", emblem: "visor", color: "#be123c", glow: "#fbbf24" },
-        { name: "GAMORA", emblem: "blades", color: "#16a34a", glow: "#f472b6" },
-        { name: "DRAX", emblem: "blades", color: "#64748b", glow: "#ef4444" },
-        { name: "MANTIS", emblem: "antennae", color: "#4ade80", glow: "#facc15" },
-        { name: "NEBULA", emblem: "circuit", color: "#0284c7", glow: "#c084fc" },
-        { name: "ANT-MAN", emblem: "atom", color: "#dc2626", glow: "#94a3b8" },
-        { name: "WASP", emblem: "wings", color: "#facc15", glow: "#38bdf8" },
-        { name: "FALCON", emblem: "wings", color: "#f8fafc", glow: "#ef4444" },
-        { name: "WINTER SOLDIER", emblem: "star", color: "#475569", glow: "#e2e8f0" },
-        { name: "VALKYRIE", emblem: "wings", color: "#0ea5e9", glow: "#fde047" },
-        { name: "SHURI", emblem: "gauntlet", color: "#38bdf8", glow: "#a855f7" },
-        { name: "MOON KNIGHT", emblem: "crescent", color: "#f8fafc", glow: "#cbd5e1" },
-        { name: "MS. MARVEL", emblem: "lightning", color: "#3b82f6", glow: "#ef4444" },
-        { name: "SHE-HULK", emblem: "fist", color: "#10b981", glow: "#a855f7" },
-        { name: "PROFESSOR X", emblem: "mind", color: "#0284c7", glow: "#fde047" },
-        { name: "MAGNETO", emblem: "helm", color: "#dc2626", glow: "#c084fc" },
-        { name: "STORM", emblem: "lightning", color: "#e2e8f0", glow: "#38bdf8" },
-        { name: "CYCLOPS", emblem: "visor", color: "#ef4444", glow: "#fde047" },
-        { name: "JEAN GREY", emblem: "phoenix", color: "#f97316", glow: "#fde047" },
-        { name: "MYSTIQUE", emblem: "hex", color: "#2563eb", glow: "#facc15" },
-        { name: "NIGHTCRAWLER", emblem: "teleport", color: "#4f46e5", glow: "#f43f5e" },
-        { name: "COLOSSUS", emblem: "shield", color: "#94a3b8", glow: "#ef4444" },
-        { name: "ICEMAN", emblem: "crystal", color: "#06b6d4", glow: "#e0f2fe" },
-        { name: "GHOST RIDER", emblem: "flame", color: "#ea580c", glow: "#fde047" },
-        { name: "SILVER SURFER", emblem: "orb", color: "#cbd5e1", glow: "#38bdf8" },
-        { name: "DAREDEVIL", emblem: "horns", color: "#991b1b", glow: "#f87171" },
-        { name: "PUNISHER", emblem: "skull", color: "#f8fafc", glow: "#64748b" },
-        { name: "NICK FURY", emblem: "shield", color: "#334155", glow: "#38bdf8" },
-        { name: "WAR MACHINE", emblem: "arc", color: "#64748b", glow: "#38bdf8" },
-        { name: "RESCUE", emblem: "arc", color: "#06b6d4", glow: "#a855f7" },
-        { name: "ULTRON", emblem: "circuit", color: "#ef4444", glow: "#f87171" },
-        { name: "KANG", emblem: "hex", color: "#14b8a6", glow: "#a855f7" },
-        { name: "VENOM", emblem: "fangs", color: "#1e293b", glow: "#f8fafc" },
-        { name: "CARNAGE", emblem: "claw", color: "#e11d48", glow: "#0f172a" },
-        { name: "GREEN GOBLIN", emblem: "orb", color: "#16a34a", glow: "#f97316" },
-        { name: "DOC OCK", emblem: "atom", color: "#eab308", glow: "#22c55e" },
-        { name: "MILES MORALES", emblem: "web", color: "#0f172a", glow: "#ef4444" },
-        { name: "GHOST-SPIDER", emblem: "web", color: "#f8fafc", glow: "#ec4899" },
-        { name: "AMERICA CHAVEZ", emblem: "star", color: "#2563eb", glow: "#f43f5e" },
-        { name: "WONG", emblem: "eye", color: "#f59e0b", glow: "#38bdf8" },
-        { name: "HEIMDALL", emblem: "eye", color: "#eab308", glow: "#38bdf8" },
-        { name: "ODIN", emblem: "helm", color: "#fbbf24", glow: "#38bdf8" },
-        { name: "HELA", emblem: "horns", color: "#15803d", glow: "#22c55e" },
-        { name: "GORR", emblem: "blades", color: "#cbd5e1", glow: "#94a3b8" },
-        { name: "PEGGY CARTER", emblem: "shield", color: "#1d4ed8", glow: "#fde047" },
-        { name: "GAMBIT", emblem: "crystal", color: "#a855f7", glow: "#ec4899" },
-        { name: "ROGUE", emblem: "crystal", color: "#22c55e", glow: "#facc15" },
-        { name: "JUBILEE", emblem: "flame", color: "#facc15", glow: "#ec4899" },
-        { name: "CABLE", emblem: "circuit", color: "#38bdf8", glow: "#fde047" },
-        { name: "DOMINO", emblem: "star", color: "#f8fafc", glow: "#1e293b" },
-        { name: "BEAST", emblem: "fist", color: "#2563eb", glow: "#93c5fd" },
-        { name: "ARCHANGEL", emblem: "wings", color: "#e2e8f0", glow: "#ec4899" },
-        { name: "DOCTOR DOOM", emblem: "helm", color: "#15803d", glow: "#cbd5e1" }
+        { name: "IRON MAN", weapon: "REPULSOR CORE", emblem: "arc", color: "#ef4444", glow: "#facc15" },
+        { name: "CAPTAIN AMERICA", weapon: "VIBRANIUM SHIELD", emblem: "shield", color: "#2563eb", glow: "#e2e8f0" },
+        { name: "HULK", weapon: "GAMMA FISTS", emblem: "fist", color: "#22c55e", glow: "#bef264" },
+        { name: "BLACK WIDOW", weapon: "WIDOW BITES", emblem: "blades", color: "#dc2626", glow: "#f8fafc" },
+        { name: "HAWKEYE", weapon: "RECURVE BOW", emblem: "bow", color: "#7e22ce", glow: "#c084fc" },
+        { name: "SPIDER-MAN", weapon: "WEB SHOOTERS", emblem: "web", color: "#e11d48", glow: "#38bdf8" },
+        { name: "DOCTOR STRANGE", weapon: "EYE OF AGAMOTTO", emblem: "eye", color: "#f59e0b", glow: "#34d399" },
+        { name: "BLACK PANTHER", weapon: "VIBRANIUM CLAWS", emblem: "claw", color: "#6366f1", glow: "#a855f7" },
+        { name: "SCARLET WITCH", weapon: "CHAOS HEX", emblem: "hex", color: "#e11d48", glow: "#fb7185" },
+        { name: "VISION", weapon: "MIND STONE", emblem: "stone", color: "#eab308", glow: "#f43f5e" },
+        { name: "CAPTAIN MARVEL", weapon: "PHOTON STAR", emblem: "star", color: "#f97316", glow: "#38bdf8" },
+        { name: "LOKI", weapon: "SCEPTER", emblem: "staff", color: "#10b981", glow: "#fde047" },
+        { name: "THANOS", weapon: "INFINITY GAUNTLET", emblem: "gauntlet", color: "#9333ea", glow: "#fbbf24" },
+        { name: "DEADPOOL", weapon: "KATANAS", emblem: "blades", color: "#b91c1c", glow: "#1e293b" },
+        { name: "WOLVERINE", weapon: "ADAMANTIUM CLAWS", emblem: "claw", color: "#eab308", glow: "#38bdf8" },
+        { name: "GROOT", weapon: "LIVING WOOD", emblem: "staff", color: "#84cc16", glow: "#d97706" },
+        { name: "ROCKET", weapon: "PLASMA CANNON", emblem: "cannon", color: "#ea580c", glow: "#fdba74" },
+        { name: "STAR-LORD", weapon: "ELEMENT GUNS", emblem: "visor", color: "#be123c", glow: "#fbbf24" },
+        { name: "GAMORA", weapon: "GODSLAYER", emblem: "blades", color: "#16a34a", glow: "#f472b6" },
+        { name: "DRAX", weapon: "TWIN DAGGERS", emblem: "blades", color: "#64748b", glow: "#ef4444" },
+        { name: "MANTIS", weapon: "EMPATHIC PULSE", emblem: "hex", color: "#4ade80", glow: "#facc15" },
+        { name: "NEBULA", weapon: "SHOCK BATON", emblem: "staff", color: "#0284c7", glow: "#c084fc" },
+        { name: "ANT-MAN", weapon: "PYM DISC", emblem: "shield", color: "#dc2626", glow: "#94a3b8" },
+        { name: "WASP", weapon: "BIO STINGS", emblem: "lightning", color: "#facc15", glow: "#38bdf8" },
+        { name: "FALCON", weapon: "EXO WINGS", emblem: "bow", color: "#f8fafc", glow: "#ef4444" },
+        { name: "WINTER SOLDIER", weapon: "CYBER ARM", emblem: "gauntlet", color: "#475569", glow: "#e2e8f0" },
+        { name: "VALKYRIE", weapon: "DRAGONFANG", emblem: "blades", color: "#0ea5e9", glow: "#fde047" },
+        { name: "SHURI", weapon: "SONIC GAUNTLETS", emblem: "gauntlet", color: "#38bdf8", glow: "#a855f7" },
+        { name: "MOON KNIGHT", weapon: "CRESCENT DARTS", emblem: "crescent", color: "#f8fafc", glow: "#cbd5e1" },
+        { name: "MS. MARVEL", weapon: "HARD LIGHT", emblem: "lightning", color: "#3b82f6", glow: "#ef4444" },
+        { name: "SHE-HULK", weapon: "GAMMA FISTS", emblem: "fist", color: "#10b981", glow: "#a855f7" },
+        { name: "PROFESSOR X", weapon: "CEREBRO", emblem: "eye", color: "#0284c7", glow: "#fde047" },
+        { name: "MAGNETO", weapon: "MAGNETIC FIELD", emblem: "helm", color: "#dc2626", glow: "#c084fc" },
+        { name: "STORM", weapon: "TEMPEST BOLT", emblem: "lightning", color: "#e2e8f0", glow: "#38bdf8" },
+        { name: "CYCLOPS", weapon: "OPTIC VISOR", emblem: "visor", color: "#ef4444", glow: "#fde047" },
+        { name: "JEAN GREY", weapon: "PHOENIX FIRE", emblem: "star", color: "#f97316", glow: "#fde047" },
+        { name: "MYSTIQUE", weapon: "SHIFT BLADE", emblem: "blades", color: "#2563eb", glow: "#facc15" },
+        { name: "NIGHTCRAWLER", weapon: "BAMF RAPIER", emblem: "blades", color: "#4f46e5", glow: "#f43f5e" },
+        { name: "COLOSSUS", weapon: "ORGANIC STEEL", emblem: "fist", color: "#94a3b8", glow: "#ef4444" },
+        { name: "ICEMAN", weapon: "CRYO LANCE", emblem: "staff", color: "#06b6d4", glow: "#e0f2fe" },
+        { name: "GHOST RIDER", weapon: "HELLFIRE CHAIN", emblem: "staff", color: "#ea580c", glow: "#fde047" },
+        { name: "SILVER SURFER", weapon: "COSMIC BOARD", emblem: "star", color: "#cbd5e1", glow: "#38bdf8" },
+        { name: "DAREDEVIL", weapon: "BILLY CLUBS", emblem: "staff", color: "#991b1b", glow: "#f87171" },
+        { name: "PUNISHER", weapon: "TACTICAL RIFLE", emblem: "cannon", color: "#f8fafc", glow: "#64748b" },
+        { name: "NICK FURY", weapon: "SHIELD PROTOCOL", emblem: "shield", color: "#334155", glow: "#38bdf8" },
+        { name: "WAR MACHINE", weapon: "SHOULDER CANNON", emblem: "cannon", color: "#64748b", glow: "#38bdf8" },
+        { name: "RESCUE", weapon: "PULSE CORE", emblem: "arc", color: "#06b6d4", glow: "#a855f7" },
+        { name: "ULTRON", weapon: "SOLAR BEAM", emblem: "arc", color: "#ef4444", glow: "#f87171" },
+        { name: "KANG", weapon: "CHRONO BLADE", emblem: "blades", color: "#14b8a6", glow: "#a855f7" },
+        { name: "VENOM", weapon: "SYMBIOTE TENDRILS", emblem: "claw", color: "#1e293b", glow: "#f8fafc" },
+        { name: "CARNAGE", weapon: "CRIMSON AXE", emblem: "blades", color: "#e11d48", glow: "#0f172a" },
+        { name: "GREEN GOBLIN", weapon: "PUMPKIN BOMB", emblem: "stone", color: "#16a34a", glow: "#f97316" },
+        { name: "DOC OCK", weapon: "TENTACLES", emblem: "claw", color: "#eab308", glow: "#22c55e" },
+        { name: "MILES MORALES", weapon: "VENOM STRIKE", emblem: "web", color: "#0f172a", glow: "#ef4444" },
+        { name: "GHOST-SPIDER", weapon: "WEB LINE", emblem: "web", color: "#f8fafc", glow: "#ec4899" },
+        { name: "AMERICA CHAVEZ", weapon: "STAR PORTAL", emblem: "star", color: "#2563eb", glow: "#f43f5e" },
+        { name: "WONG", weapon: "SLING RING", emblem: "eye", color: "#f59e0b", glow: "#38bdf8" },
+        { name: "HEIMDALL", weapon: "HOFUND SWORD", emblem: "blades", color: "#eab308", glow: "#38bdf8" },
+        { name: "ODIN", weapon: "GUNGNIR SPEAR", emblem: "staff", color: "#fbbf24", glow: "#38bdf8" },
+        { name: "HELA", weapon: "NECROSWORDS", emblem: "blades", color: "#15803d", glow: "#22c55e" },
+        { name: "GORR", weapon: "ALL-BLACK", emblem: "blades", color: "#cbd5e1", glow: "#94a3b8" },
+        { name: "PEGGY CARTER", weapon: "SSR SHIELD", emblem: "shield", color: "#1d4ed8", glow: "#fde047" },
+        { name: "GAMBIT", weapon: "BO STAFF", emblem: "staff", color: "#a855f7", glow: "#ec4899" },
+        { name: "ROGUE", weapon: "POWER DRAIN", emblem: "fist", color: "#22c55e", glow: "#facc15" },
+        { name: "JUBILEE", weapon: "PLASMA SPARKS", emblem: "lightning", color: "#facc15", glow: "#ec4899" },
+        { name: "CABLE", weapon: "TECH RIFLE", emblem: "cannon", color: "#38bdf8", glow: "#fde047" },
+        { name: "DOMINO", weapon: "LUCK SHOT", emblem: "bow", color: "#f8fafc", glow: "#1e293b" },
+        { name: "BEAST", weapon: "FERAL FISTS", emblem: "fist", color: "#2563eb", glow: "#93c5fd" },
+        { name: "ARCHANGEL", weapon: "METAL PINIONS", emblem: "bow", color: "#e2e8f0", glow: "#ec4899" },
+        { name: "DOCTOR DOOM", weapon: "LATVERIAN TECH", emblem: "helm", color: "#15803d", glow: "#cbd5e1" }
       ];
 
       const DEEP_30 = [
-        { name: "NOVA", emblem: "star", color: "#eab308", glow: "#ef4444" },
-        { name: "BETA RAY BILL", emblem: "mjolnir", color: "#d97706", glow: "#38bdf8" },
-        { name: "ADAM WARLOCK", emblem: "stone", color: "#facc15", glow: "#38bdf8" },
-        { name: "QUASAR", emblem: "orb", color: "#22c55e", glow: "#fde047" },
-        { name: "MOON DRAGON", emblem: "crescent", color: "#c084fc", glow: "#f8fafc" },
-        { name: "SILVER SAMURAI", emblem: "blades", color: "#64748b", glow: "#22c55e" },
-        { name: "KRAVEN", emblem: "arrow", color: "#ca8a04", glow: "#16a34a" },
-        { name: "BISHOP", emblem: "circuit", color: "#0284c7", glow: "#facc15" },
-        { name: "FORGE", emblem: "circuit", color: "#f97316", glow: "#38bdf8" },
-        { name: "HAVOK", emblem: "atom", color: "#38bdf8", glow: "#f8fafc" },
-        { name: "POLARIS", emblem: "helm", color: "#10b981", glow: "#a855f7" },
-        { name: "PSYLOCKE", emblem: "crystal", color: "#9333ea", glow: "#f472b6" },
-        { name: "SUNSPOT", emblem: "flame", color: "#1e1b4b", glow: "#f97316" },
-        { name: "WARLOCK (NEW MUTANTS)", emblem: "circuit", color: "#eab308", glow: "#4ade80" },
-        { name: "DARKHAWK", emblem: "wings", color: "#7c3aed", glow: "#facc15" },
-        { name: "SENTRY", emblem: "sun", color: "#fde047", glow: "#f97316" },
-        { name: "BLUE MARVEL", emblem: "orb", color: "#2563eb", glow: "#38bdf8" },
-        { name: "HYPERION", emblem: "sun", color: "#f59e0b", glow: "#fef08a" },
-        { name: "SOVEREIGN AYESHA", emblem: "orb", color: "#facc15", glow: "#fef9c3" },
-        { name: "COLLECTOR", emblem: "stone", color: "#a855f7", glow: "#38bdf8" },
-        { name: "GRANDMASTER", emblem: "crystal", color: "#06b6d4", glow: "#facc15" },
-        { name: "EGO", emblem: "orb", color: "#38bdf8", glow: "#fde047" },
-        { name: "CHRONOS", emblem: "eye", color: "#6366f1", glow: "#38bdf8" },
-        { name: "AGAMOTTO", emblem: "eye", color: "#eab308", glow: "#10b981" },
-        { name: "KNULL", emblem: "blades", color: "#334155", glow: "#ef4444" },
-        { name: "MAGIK", emblem: "blades", color: "#eab308", glow: "#f43f5e" },
-        { name: "IRON FIST", emblem: "fist", color: "#16a34a", glow: "#fde047" },
-        { name: "LUKE CAGE", emblem: "shield", color: "#f59e0b", glow: "#fde047" },
-        { name: "HELLCAT", emblem: "claw", color: "#eab308", glow: "#2563eb" },
-        { name: "PHYLAVEL", emblem: "crystal", color: "#0ea5e9", glow: "#facc15" }
+        { name: "NOVA", weapon: "NOVA FORCE", emblem: "star", color: "#eab308", glow: "#ef4444" },
+        { name: "BETA RAY BILL", weapon: "STORMBREAKER", emblem: "mjolnir", color: "#d97706", glow: "#38bdf8" },
+        { name: "ADAM WARLOCK", weapon: "SOUL GEM", emblem: "stone", color: "#facc15", glow: "#38bdf8" },
+        { name: "QUASAR", weapon: "QUANTUM BANDS", emblem: "arc", color: "#22c55e", glow: "#fde047" },
+        { name: "MOON DRAGON", weapon: "MIND LANCE", emblem: "crescent", color: "#c084fc", glow: "#f8fafc" },
+        { name: "SILVER SAMURAI", weapon: "TACHYON KATANA", emblem: "blades", color: "#64748b", glow: "#22c55e" },
+        { name: "KRAVEN", weapon: "HUNTING SPEAR", emblem: "bow", color: "#ca8a04", glow: "#16a34a" },
+        { name: "BISHOP", weapon: "ENERGY ABSORBER", emblem: "cannon", color: "#0284c7", glow: "#facc15" },
+        { name: "FORGE", weapon: "INVENTOR GEAR", emblem: "cannon", color: "#f97316", glow: "#38bdf8" },
+        { name: "HAVOK", weapon: "PLASMA RING", emblem: "arc", color: "#38bdf8", glow: "#f8fafc" },
+        { name: "POLARIS", weapon: "MAGNETIC WAVE", emblem: "helm", color: "#10b981", glow: "#a855f7" },
+        { name: "PSYLOCKE", weapon: "PSI-KNIFE", emblem: "blades", color: "#9333ea", glow: "#f472b6" },
+        { name: "SUNSPOT", weapon: "SOLAR FISTS", emblem: "fist", color: "#1e1b4b", glow: "#f97316" },
+        { name: "WARLOCK (NEW MUTANTS)", weapon: "TECH SPEAR", emblem: "staff", color: "#eab308", glow: "#4ade80" },
+        { name: "DARKHAWK", weapon: "AMULET BLADE", emblem: "blades", color: "#7c3aed", glow: "#facc15" },
+        { name: "SENTRY", weapon: "SOLAR AURA", emblem: "star", color: "#fde047", glow: "#f97316" },
+        { name: "BLUE MARVEL", weapon: "ANTIMATTER", emblem: "arc", color: "#2563eb", glow: "#38bdf8" },
+        { name: "HYPERION", weapon: "ATOMIC VISION", emblem: "visor", color: "#f59e0b", glow: "#fef08a" },
+        { name: "SOVEREIGN AYESHA", weapon: "GOLD DRONE", emblem: "stone", color: "#facc15", glow: "#fef9c3" },
+        { name: "COLLECTOR", weapon: "RELIC CUBE", emblem: "stone", color: "#a855f7", glow: "#38bdf8" },
+        { name: "GRANDMASTER", weapon: "PRISM STAFF", emblem: "staff", color: "#06b6d4", glow: "#facc15" },
+        { name: "EGO", weapon: "PLANETARY CORE", emblem: "arc", color: "#38bdf8", glow: "#fde047" },
+        { name: "CHRONOS", weapon: "TIME SEAL", emblem: "eye", color: "#6366f1", glow: "#38bdf8" },
+        { name: "AGAMOTTO", weapon: "ORB OF LIGHT", emblem: "eye", color: "#eab308", glow: "#10b981" },
+        { name: "KNULL", weapon: "ALL-BLACK SWORD", emblem: "blades", color: "#334155", glow: "#ef4444" },
+        { name: "MAGIK", weapon: "SOULSWORD", emblem: "blades", color: "#eab308", glow: "#f43f5e" },
+        { name: "IRON FIST", weapon: "CHI FIST", emblem: "fist", color: "#16a34a", glow: "#fde047" },
+        { name: "LUKE CAGE", weapon: "UNBREAKABLE SKIN", emblem: "shield", color: "#f59e0b", glow: "#fde047" },
+        { name: "HELLCAT", weapon: "LASSO", emblem: "claw", color: "#eab308", glow: "#2563eb" },
+        { name: "PHYLAVEL", weapon: "QUANTUM SABER", emblem: "blades", color: "#0ea5e9", glow: "#facc15" }
       ];
 
       function getOrCreatePlayerSeed() {
@@ -426,14 +426,9 @@
       function buildPlayerRoster() {
         const rand = mulberry32(getOrCreatePlayerSeed());
         const pool = [];
-        // 70 well-known + 30 deeper slots across 1..99
         for (let i = 0; i < 99; i++) {
-          const isDeep = (i % 10) >= 7; // 30% deep, 70% well-known
-          if (isDeep) {
-            pool.push(DEEP_30[i % DEEP_30.length]);
-          } else {
-            pool.push(WELL_KNOWN_70[i % WELL_KNOWN_70.length]);
-          }
+          const isDeep = (i % 10) >= 7;
+          pool.push(isDeep ? DEEP_30[i % DEEP_30.length] : WELL_KNOWN_70[i % WELL_KNOWN_70.length]);
         }
         for (let i = pool.length - 1; i > 0; i--) {
           const j = Math.floor(rand() * (i + 1));
@@ -441,7 +436,7 @@
           pool[i] = pool[j];
           pool[j] = tmp;
         }
-        pool.push(THOR_FINALE); // Level 100 permanently Thor
+        pool.push(THOR_FINALE);
         return pool;
       }
 
@@ -1102,8 +1097,8 @@
       function openLogoQuizModal(charObj) {
         const goNext = () => setupLevel(level + 1);
         openModal(
-          "LOGO QUIZ",
-          "Did you recognize this character from their logo?",
+          `${charObj.name} • ${charObj.weapon}`,
+          "Did you recognize this character from their weapon?",
           "YES",
           () => {
             score += 150;
@@ -1112,7 +1107,7 @@
             syncHud();
             openModal(
               `REVEALED: ${charObj.name}`,
-              `+150 BONUS • Score: ${score} • Stars: ${save.stars} ⭐`,
+              `${charObj.weapon}\n+150 BONUS • Score: ${score} • Stars: ${save.stars} ⭐`,
               "Next Level",
               goNext
             );
@@ -1121,7 +1116,7 @@
           () => {
             openModal(
               `IT WAS: ${charObj.name}`,
-              `Score: ${score} • Stars: ${save.stars} ⭐`,
+              `${charObj.weapon}\nScore: ${score} • Stars: ${save.stars} ⭐`,
               "Next Level",
               goNext
             );
@@ -1165,7 +1160,7 @@
             save.maxUnlocked = Math.min(MAX_LEVEL, Math.max(save.maxUnlocked, level + 1));
             save.stars += 1;
             persistSave();
-            deckHint.textContent = "LOGO REVEALED — QUIZ TIME";
+            deckHint.textContent = `${charObj.name} — QUIZ TIME`;
             syncHud();
             setTimeout(() => openLogoQuizModal(charObj), 950);
           }
@@ -1391,6 +1386,23 @@
             ctx.beginPath(); ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2); ctx.stroke();
             ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2); ctx.stroke();
             break;
+          case "bow":
+            ctx.beginPath(); ctx.arc(-r * 0.25, 0, r * 0.82, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-r * 0.72, 0); ctx.lineTo(r * 0.88, 0); ctx.stroke();
+            break;
+          case "cannon":
+            ctx.fillStyle = charObj.color;
+            ctx.fillRect(-r * 0.82, -r * 0.24, r * 1.4, r * 0.48);
+            ctx.strokeRect(-r * 0.82, -r * 0.24, r * 1.4, r * 0.48);
+            break;
+          case "staff":
+            ctx.beginPath(); ctx.moveTo(-r * 0.78, r * 0.78); ctx.lineTo(r * 0.78, -r * 0.78); ctx.stroke();
+            ctx.beginPath(); ctx.arc(r * 0.78, -r * 0.78, r * 0.24, 0, Math.PI * 2); ctx.stroke();
+            break;
+          case "gauntlet":
+            ctx.strokeRect(-r * 0.48, -r * 0.56, r * 0.96, r * 1.12);
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2); ctx.stroke();
+            break;
           case "web":
             ctx.beginPath(); ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2); ctx.stroke();
             for (let i = 0; i < 6; i++) {
@@ -1425,7 +1437,6 @@
             ctx.closePath(); ctx.stroke();
             break;
           case "star":
-          case "sun":
             ctx.beginPath();
             for (let i = 0; i < 10; i++) {
               const rad = i % 2 === 0 ? r * 0.9 : r * 0.38;
@@ -1454,6 +1465,11 @@
             ctx.beginPath(); ctx.arc(0, 0, r * 0.75, 0, Math.PI * 2); ctx.stroke();
             ctx.beginPath(); ctx.moveTo(-r * 0.45, 0); ctx.lineTo(r * 0.45, 0); ctx.moveTo(0, -r * 0.45); ctx.lineTo(0, r * 0.45); ctx.stroke();
         }
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "900 12px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(charObj.name, 0, R * 0.66);
         ctx.restore();
       }
 
