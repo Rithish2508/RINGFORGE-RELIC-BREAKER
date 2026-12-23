@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RUNE LORD THUNDER RINGS</title>
+  <title>RINGFORGE: RELIC BREAKER</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
@@ -111,13 +111,9 @@
       filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.7));
     }
     .splash-bottom { display: flex; flex-direction: column; align-items: center; }
-    .splash-tag {
-      font-size: 11px; letter-spacing: 0.3em;
-      text-transform: uppercase; color: #bae6fd;
-    }
     .splash-by {
-      margin-top: 5px; font-size: 10px; letter-spacing: 0.28em;
-      text-transform: uppercase; color: rgba(253, 230, 138, 0.85);
+      margin-top: 5px; font-size: 11px; letter-spacing: 0.3em;
+      text-transform: uppercase; color: rgba(253, 230, 138, 0.9);
       font-weight: 700;
     }
 
@@ -213,15 +209,14 @@
       <div id="status-badge"></div>
       <div id="title-splash">
         <div class="splash-top">
-          <div class="splash-word">RUNE LORD THUNDER RINGS</div>
+          <div class="splash-word">RINGFORGE: RELIC BREAKER</div>
         </div>
         <div class="splash-bottom">
-          <div class="splash-tag">Asgardian Lock Protocol</div>
           <div class="splash-by">BY RITHESH</div>
         </div>
       </div>
-      <div id="launch-overlay" role="button" aria-label="RUNE LORD THUNDER RINGS — Tap to Play">
-        <div class="title-main">RUNE LORD THUNDER RINGS</div>
+      <div id="launch-overlay" role="button" aria-label="RINGFORGE: RELIC BREAKER — Tap to Play">
+        <div class="title-main">RINGFORGE: RELIC BREAKER</div>
         <div class="title-sub">100 Levels • Thunder Climax</div>
         <div class="launch-pill">Tap to Play</div>
       </div>
@@ -249,10 +244,11 @@
 
   <script>
     (() => {
+      const GAME_TITLE = "RINGFORGE: RELIC BREAKER";
       const MAX_LEVEL = 100;
       const CLIMAX_DURATION_SEC = 5.0;
-      const STORAGE_KEY = "rune_lord_thunder_rings_save_v1";
-      const SEED_KEY = "rune_lord_thunder_rings_player_seed_v1";
+      const STORAGE_KEY = "ringforge_relic_breaker_save_v1";
+      const SEED_KEY = "ringforge_relic_breaker_player_seed_v1";
 
       const stageWrap = document.getElementById("stage-wrap");
       const canvas = document.getElementById("scene");
@@ -1714,7 +1710,7 @@
             setTimeout(() => {
               openModal(
                 "GAME COMPLETED",
-                `RUNE LORD THUNDER RINGS\nEND OF RUN • Score: ${score}`,
+                `${GAME_TITLE}\nEND OF RUN • Score: ${score}`,
                 "Replay Run",
                 () => { blackout.classList.remove("active"); score = 0; repulsor = 0; setupLevel(1); }
               );
