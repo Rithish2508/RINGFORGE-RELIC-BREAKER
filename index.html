@@ -574,7 +574,8 @@
 
       // ==================== VISUAL FX ====================
       let spinAngle = 0, shakeTime = 0, shakeMag = 0, flashAlpha = 0;
-      let shockwaves = [], sparks = [], shards = [], bolts = [], arcBeams = [], blastWaves = [], ambient = [];
+      let shockwaves = [], sparks = [], shards = [], bolts = [], arcBeams = [], blastWaves = [], runePieces = [], ambient = [];
+      let runeShatterTimer = 0;
 
       for (let i = 0; i < 40; i++) {
         ambient.push({
@@ -633,6 +634,46 @@
         pts.push({ x: x2, y: y2 });
         arcBeams.push({ pts, life: 1 });
       }
+
+      // Break center R rune into distinct flying pieces
+      function spawnRunePieces(scale = 1) {
+        const s = R * 0.23 * scale;
+        const segments = [
+          [-0.42, 0.88, -0.42, 0.25],
+          [-0.42, 0.25, -0.42, -0.45],
+          [-0.42, -0.45, -0.42, -0.88],
+          [-0.42, -0.88, 0.48, -0.88],
+          [0.48, -0.88, 0.56, -0.42],
+          [0.56, -0.42, 0.34, -0.02],
+          [0.34, -0.02, -0.42, -0.02],
+          [-0.42, -0.02, 0.58, 0.88]
+        ];
+        runePieces = [];
+        segments.forEach(([x1, y1, x2, y2], idx) => {
+          const mx = (x1 + x2) * 0.5 * s;
+          const my = (y1 + y2) * 0.5 * s;
+          const angle = Math.atan2(my, mx) + (Math.random() - 0.5) * 0.6;
+          const speed = 190 + Math.random() * 260;
+          runePieces.push({
+            x: cx + mx,
+            y: cy + my,
+            x1: (x1 - (x1 + x2) * 0.5) * s,
+            y1: (y1 - (y1 + y2) * 0.5) * s,
+            x2: (x2 - (x1 + x2) * 0.5) * s,
+            y2: (y2 - (y1 + y2) * 0.5) * s,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 90,
+            rot: 0,
+            vrot: (Math.random() - 0.5) * 16,
+            life: 1,
+            decay: 0.95 + Math.random() * 0.45,
+            lw: Math.max(4, s * 0.24),
+            color: idx % 2 === 0 ? "#fde047" : "#7dd3fc"
+          });
+        });
+        runeShatterTimer = 1.05;
+      }
+
       function spawnFullEnergyBlast(targetX, targetY) {
         const startY = H * 0.88;
         blastWaves.push({
@@ -641,9 +682,10 @@
           targetX,
           targetY,
           life: 1,
-          duration: 0.72,
+          duration: 0.78,
           elapsed: 0
         });
+        spawnRunePieces(1.0);
         addShockwave(targetX, targetY, R * 3.4, "#fde047");
         addShockwave(targetX, targetY, R * 2.5, "#38bdf8");
         addBolts(14);
@@ -701,7 +743,7 @@
 
       function setupLevel(lvl) {
         level = Math.min(MAX_LEVEL, Math.max(1, lvl));
-        shot = null; holdingRepulsor = false; holdCharge = 0;
+        shot = null; holdingRepulsor = false; holdCharge = 0; runeShatterTimer = 0; runePieces = [];
         stopRepulsorIntake();
         blackout.classList.remove("active");
         modal.classList.remove("visible");
@@ -910,7 +952,7 @@
         save.bestScore = Math.max(save.bestScore, score);
         save.maxUnlocked = MAX_LEVEL;
         persistSave();
-        deckHint.textContent = "FULL ENERGY BLAST — MJOLNIR UNLEASHED";
+        deckHint.textContent = "RUNE SHATTERED — MJOLNIR UNLEASHED";
         syncHud();
       }
 
@@ -953,12 +995,12 @@
             stopBeatLoop();
             setTimeout(() => {
               openModal(
-                "FULL ENERGY BLAST",
+                "RUNE SHATTERED",
                 `Level ${level} obliterated!\nScore: ${score}  •  Best: ${save.bestScore}`,
                 "Next Level",
                 () => setupLevel(level + 1)
               );
-            }, 640);
+            }, 820);
           }
         } else {
           showStatus("HOLD LONGER TO CHARGE BLAST");
@@ -1232,6 +1274,8 @@
             holdCharge = Math.min(1, holdCharge + dt * 1.15);
             syncHud();
           }
+          if (runeShatterTimer > 0) runeShatterTimer = Math.max(0, runeShatterTimer - dt);
+
           reverseTimer -= dt;
           if (reverseTimer <= 0 && level >= 4) {
             ringDir *= -1;
@@ -1281,7 +1325,6 @@
           ctx.restore();
 
           if (holdingRepulsor) {
-            // Inward intake rings + vacuum rays toward center R
             for (let k = 0; k < 3; k++) {
               const rRing = R * (1.55 - ((holdCharge * 1.1 + k * 0.33) % 1) * 1.1);
               ctx.save();
@@ -1293,7 +1336,9 @@
             }
           }
 
-          drawCenterRuneR(mode === "climax_aim" ? 1 : 0.92, mode === "climax_aim" ? 1.05 : 0.92);
+          if (runeShatterTimer <= 0) {
+            drawCenterRuneR(mode === "climax_aim" ? 1 : 0.92, mode === "climax_aim" ? 1.05 : 0.92);
+          }
 
           const ly = H * 0.88;
           ctx.save();
@@ -1339,6 +1384,31 @@
         } else {
           drawTriquetraBackdrop(R * 0.92, 0.5);
           drawCenterRuneR(0.88, 0.92);
+        }
+
+        // Shattered R rune pieces
+        for (let i = runePieces.length - 1; i >= 0; i--) {
+          const rp = runePieces[i];
+          rp.x += rp.vx * dt;
+          rp.y += rp.vy * dt;
+          rp.vy += 420 * dt;
+          rp.rot += rp.vrot * dt;
+          rp.life -= rp.decay * dt;
+          if (rp.life <= 0) { runePieces.splice(i, 1); continue; }
+          ctx.save();
+          ctx.translate(rp.x, rp.y);
+          ctx.rotate(rp.rot);
+          ctx.globalAlpha = rp.life;
+          ctx.strokeStyle = rp.color;
+          ctx.lineWidth = rp.lw;
+          ctx.lineCap = "round";
+          ctx.shadowColor = "#fbbf24";
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.moveTo(rp.x1, rp.y1);
+          ctx.lineTo(rp.x2, rp.y2);
+          ctx.stroke();
+          ctx.restore();
         }
 
         // Full Energy Blast beam
