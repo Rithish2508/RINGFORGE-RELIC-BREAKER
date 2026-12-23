@@ -144,11 +144,6 @@
       background: linear-gradient(135deg, #fef08a, #f59e0b); color: #020617; border: none;
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
     }
-    .action-btn.repulsor.ready {
-      border-color: #fde047; color: #fef08a;
-      background: linear-gradient(135deg, rgba(14, 116, 144, 0.95), rgba(30, 64, 175, 0.95));
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.72), inset 0 0 14px rgba(253, 224, 71, 0.35);
-    }
     .deck-hint {
       text-align: center; font-size: 10px; letter-spacing: 0.16em;
       text-transform: uppercase; color: rgba(186, 230, 253, 0.65);
@@ -224,7 +219,6 @@
     <div id="deck">
       <div class="deck-row">
         <button class="action-btn primary" id="btn-fire" type="button">Fire Lock</button>
-        <button class="action-btn repulsor" id="btn-repulsor" type="button">Hold Repulsor Blast</button>
       </div>
       <div class="deck-hint" id="deck-hint">Tap stage or press Fire Lock to hit golden gates</div>
     </div>
@@ -269,7 +263,6 @@
       const btnSelect = document.getElementById("btn-select");
       const btnRetry = document.getElementById("btn-retry");
       const btnFire = document.getElementById("btn-fire");
-      const btnRepulsor = document.getElementById("btn-repulsor");
 
       const modal = document.getElementById("modal");
       const modalTitle = document.getElementById("modal-title");
@@ -666,12 +659,12 @@
             rot: 0,
             vrot: (Math.random() - 0.5) * 16,
             life: 1,
-            decay: 0.95 + Math.random() * 0.45,
+            decay: 0.85 + Math.random() * 0.4,
             lw: Math.max(4, s * 0.24),
             color: idx % 2 === 0 ? "#fde047" : "#7dd3fc"
           });
         });
-        runeShatterTimer = 1.05;
+        runeShatterTimer = 1.25;
       }
 
       function spawnFullEnergyBlast(targetX, targetY) {
@@ -697,7 +690,7 @@
       }
 
       // ==================== GAME STATE ====================
-      let mode = "idle";
+      let mode = "idle"; // idle | intro_rune | intro_parts | intro_title | play | climax_aim | climax_reveal | level_clearing | ended
       let introTimer = 0, introThuds = [false, false, false, false];
       let level = 1, score = 0, combo = 0, arcCharge = 0;
       let ammo = 6, repulsor = 0, holdingRepulsor = false, holdCharge = 0;
@@ -718,11 +711,13 @@
         hudArc.textContent = arcCharge >= 3 ? "⚡ MAX" : `⚡ ${arcCharge}/3`;
         const visualRep = holdingRepulsor ? Math.max(repulsor, holdCharge * 100) : repulsor;
         repFill.style.width = `${Math.min(100, Math.round(visualRep))}%`;
-        const ready = repulsor >= 100 || mode === "climax_aim";
-        btnRepulsor.classList.toggle("ready", ready);
-        btnRepulsor.textContent = holdingRepulsor
-          ? `Charging ${Math.round(holdCharge * 100)}%`
-          : (ready ? "Release Full Blast" : `Repulsor ${Math.round(repulsor)}%`);
+        if (mode === "climax_aim") {
+          btnFire.style.opacity = "0.45";
+          btnFire.textContent = "Hold Center ᚱ to Shatter";
+        } else {
+          btnFire.style.opacity = "1";
+          btnFire.textContent = "Fire Lock";
+        }
       }
 
       function openModal(title, stats, primaryText, onPrimary, secondaryText, onSecondary) {
@@ -744,6 +739,7 @@
       function setupLevel(lvl) {
         level = Math.min(MAX_LEVEL, Math.max(1, lvl));
         shot = null; holdingRepulsor = false; holdCharge = 0; runeShatterTimer = 0; runePieces = [];
+        repulsor = 0;
         stopRepulsorIntake();
         blackout.classList.remove("active");
         modal.classList.remove("visible");
@@ -801,8 +797,8 @@
         repBarWrap.classList.add("visible");
         deck.classList.add("visible");
         deckHint.textContent = isFinal
-          ? "Level 100 Finale: Break all rings, then Hold & Release Blast on R"
-          : "Tap stage or press Fire Lock • Charge Repulsor to 100% for Full Blast";
+          ? "Break all rings, then Press & Release center ᚱ to shatter!"
+          : "Tap stage or Fire Lock • Shatter center ᚱ after clearing rings";
         syncHud();
         startBeatLoop();
         showStatus(isFinal ? "FINAL BOSS — 40/60 CLIMAX" : `LEVEL ${level}`);
@@ -828,7 +824,7 @@
       }
 
       function fireLock() {
-        if (mode !== "play" && mode !== "climax_aim") return;
+        if (mode !== "play") return;
         if (shot) return;
         if (ammo <= 0) { outOfShots(); return; }
         initAudio();
@@ -839,11 +835,6 @@
       }
 
       function resolveImpact() {
-        if (mode === "climax_aim") {
-          repulsor = 0;
-          triggerClimaxReveal();
-          return;
-        }
         const hitAngle = Math.PI * 0.5;
         let matched = null;
         for (const g of gates) {
@@ -896,35 +887,12 @@
           syncHud();
           const remaining = gates.filter(g => !g.locked && !g.decoy).length;
           if (remaining === 0) {
-            if (level === MAX_LEVEL) {
-              mode = "climax_aim";
-              repulsor = 100;
-              syncHud();
-              deckHint.textContent = "Hold Repulsor Blast & release to shatter R!";
-              showStatus("HOLD REPULSOR → BLAST R");
-            } else {
-              stopBeatLoop();
-              playMegaThunderBlast();
-              addShards(cx, cy, 26);
-              addShockwave(cx, cy, R * 2.5, "#fbbf24");
-              addBolts(7);
-              addShake(12, 0.35);
-              flashAlpha = 0.45;
-              save.bestScore = Math.max(save.bestScore, score);
-              save.maxUnlocked = Math.min(MAX_LEVEL, Math.max(save.maxUnlocked, level + 1));
-              save.stars += 1;
-              persistSave();
-              setTimeout(() => {
-                openModal(
-                  `LEVEL ${level} CLEARED`,
-                  `Score: ${score}  •  Best: ${save.bestScore}\nStars: ${save.stars} ⭐`,
-                  "Next Level",
-                  () => setupLevel(level + 1),
-                  "Retry Level",
-                  () => setupLevel(level)
-                );
-              }, 560);
-            }
+            // Every level now requires pressing & releasing the center R rune to shatter it and proceed!
+            mode = "climax_aim";
+            repulsor = 100;
+            syncHud();
+            deckHint.textContent = "Press & hold the center ᚱ rune, then release to shatter!";
+            showStatus("HOLD & RELEASE ᚱ TO SHATTER");
           } else if (ammo <= 0) {
             outOfShots();
           }
@@ -956,12 +924,8 @@
         syncHud();
       }
 
-      function beginHold() {
-        if (mode !== "play" && mode !== "climax_aim") return;
-        if (repulsor < 100 && mode !== "climax_aim") {
-          showStatus("CHARGE REPULSOR TO 100%");
-          return;
-        }
+      function beginHoldRune() {
+        if (mode !== "climax_aim") return;
         initAudio();
         holdingRepulsor = true;
         holdCharge = 0;
@@ -969,7 +933,7 @@
         syncHud();
       }
 
-      function endHold() {
+      function endHoldRune() {
         if (!holdingRepulsor) return;
         const chargedRatio = holdCharge;
         holdingRepulsor = false;
@@ -977,33 +941,36 @@
         stopRepulsorIntake();
         syncHud();
 
-        if (chargedRatio >= 0.35) {
+        if (chargedRatio >= 0.28) {
           repulsor = 0;
           syncHud();
-          if (mode === "climax_aim" || level === MAX_LEVEL) {
+          if (level === MAX_LEVEL) {
             triggerClimaxReveal();
           } else {
+            mode = "level_clearing";
+            stopBeatLoop();
             playMegaThunderBlast();
             spawnFullEnergyBlast(cx, cy);
             if (navigator.vibrate) navigator.vibrate([50, 25, 90]);
-            const lockedCount = gates.filter(g => !g.locked && !g.decoy).length;
-            gates.forEach(g => { if (!g.decoy) { g.hitsNeeded = 0; g.locked = true; } });
-            score += lockedCount * 150 + 250;
+            score += 250;
             save.bestScore = Math.max(save.bestScore, score);
             save.maxUnlocked = Math.min(MAX_LEVEL, Math.max(save.maxUnlocked, level + 1));
+            save.stars += 1;
             persistSave();
-            stopBeatLoop();
+            deckHint.textContent = "RUNE SHATTERED!";
             setTimeout(() => {
               openModal(
-                "RUNE SHATTERED",
-                `Level ${level} obliterated!\nScore: ${score}  •  Best: ${save.bestScore}`,
+                `LEVEL ${level} CLEARED`,
+                `Rune shattered!\nScore: ${score}  •  Best: ${save.bestScore}\nStars: ${save.stars} ⭐`,
                 "Next Level",
-                () => setupLevel(level + 1)
+                () => setupLevel(level + 1),
+                "Retry Level",
+                () => setupLevel(level)
               );
-            }, 820);
+            }, 950);
           }
         } else {
-          showStatus("HOLD LONGER TO CHARGE BLAST");
+          showStatus("HOLD ᚱ SLIGHTLY LONGER");
         }
       }
 
@@ -1020,13 +987,36 @@
       launchOverlay.addEventListener("pointerdown", startLaunch);
       launchOverlay.addEventListener("click", startLaunch);
 
-      canvas.addEventListener("pointerdown", () => {
-        if (mode === "play" || mode === "climax_aim") fireLock();
+      canvas.addEventListener("pointerdown", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const distToCenter = Math.hypot(px - cx, py - cy);
+
+        if (mode === "climax_aim") {
+          if (distToCenter <= Math.max(64, R * 0.72)) {
+            beginHoldRune();
+          } else {
+            showStatus("HOLD THE CENTER ᚱ RUNE");
+          }
+          return;
+        }
+        if (mode === "play") {
+          fireLock();
+        }
       });
-      btnFire.addEventListener("pointerdown", (e) => { e.stopPropagation(); fireLock(); });
-      btnRepulsor.addEventListener("pointerdown", (e) => { e.stopPropagation(); beginHold(); });
-      window.addEventListener("pointerup", endHold);
-      window.addEventListener("pointercancel", endHold);
+
+      btnFire.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        if (mode === "climax_aim") {
+          showStatus("PRESS & HOLD CENTER ᚱ");
+          return;
+        }
+        fireLock();
+      });
+
+      window.addEventListener("pointerup", endHoldRune);
+      window.addEventListener("pointercancel", endHoldRune);
 
       btnBeat.addEventListener("click", () => {
         beatOn = !beatOn;
@@ -1269,38 +1259,41 @@
             titleSplash.classList.remove("visible");
             setupLevel(save.maxUnlocked);
           }
-        } else if (mode === "play" || mode === "climax_aim") {
+        } else if (mode === "play" || mode === "climax_aim" || mode === "level_clearing") {
           if (holdingRepulsor) {
             holdCharge = Math.min(1, holdCharge + dt * 1.15);
             syncHud();
           }
           if (runeShatterTimer > 0) runeShatterTimer = Math.max(0, runeShatterTimer - dt);
 
-          reverseTimer -= dt;
-          if (reverseTimer <= 0 && level >= 4) {
-            ringDir *= -1;
-            reverseTimer = Math.max(2.3, 4.0 - level * 0.015);
-            showStatus("SPIN REVERSED!");
-          }
-          ringAngle += ringSpeed * ringDir * dt;
-          innerAngle -= ringSpeed * 0.84 * ringDir * dt;
-          for (const g of gates) {
-            if (g.osc && !g.locked) {
-              g.phase += dt * 2.4;
-              g.angle = g.baseAngle + Math.sin(g.phase) * 0.24;
+          if (mode === "play") {
+            reverseTimer -= dt;
+            if (reverseTimer <= 0 && level >= 4) {
+              ringDir *= -1;
+              reverseTimer = Math.max(2.3, 4.0 - level * 0.015);
+              showStatus("SPIN REVERSED!");
+            }
+            ringAngle += ringSpeed * ringDir * dt;
+            innerAngle -= ringSpeed * 0.84 * ringDir * dt;
+            for (const g of gates) {
+              if (g.osc && !g.locked) {
+                g.phase += dt * 2.4;
+                g.angle = g.baseAngle + Math.sin(g.phase) * 0.24;
+              }
             }
           }
 
-          drawTriquetraBackdrop(R * 0.94, 0.56);
+          drawTriquetraBackdrop(R * 0.94, mode === "climax_aim" ? 0.85 : 0.56);
 
           ctx.save();
           ctx.translate(cx, cy);
           ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.34)"; ctx.lineWidth = 5; ctx.stroke();
+          ctx.strokeStyle = mode === "climax_aim" ? "rgba(56, 189, 248, 0.18)" : "rgba(56, 189, 248, 0.34)";
+          ctx.lineWidth = 5; ctx.stroke();
 
           if (level === MAX_LEVEL || (level >= 8 && level % 2 === 0)) {
             ctx.beginPath(); ctx.arc(0, 0, R * 0.72, 0, Math.PI * 2);
-            ctx.strokeStyle = "rgba(251, 191, 36, 0.28)"; ctx.lineWidth = 4; ctx.stroke();
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.22)"; ctx.lineWidth = 4; ctx.stroke();
           }
 
           for (const g of gates) {
@@ -1324,26 +1317,45 @@
           }
           ctx.restore();
 
+          // Visual cue halo when ready to press & release the center R rune
+          if (mode === "climax_aim" && !holdingRepulsor) {
+            const pulse = 1 + Math.sin(spinAngle * 5.2) * 0.1;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.beginPath(); ctx.arc(0, 0, R * 0.42 * pulse, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(253, 224, 71, 0.85)";
+            ctx.lineWidth = 3;
+            ctx.shadowColor = "#fbbf24";
+            ctx.shadowBlur = 22;
+            ctx.stroke();
+            ctx.fillStyle = "#fef08a";
+            ctx.font = "900 11px system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("HOLD ᚱ", 0, R * 0.62);
+            ctx.restore();
+          }
+
           if (holdingRepulsor) {
             for (let k = 0; k < 3; k++) {
               const rRing = R * (1.55 - ((holdCharge * 1.1 + k * 0.33) % 1) * 1.1);
               ctx.save();
               ctx.beginPath(); ctx.arc(cx, cy, Math.max(8, rRing), 0, Math.PI * 2);
-              ctx.strokeStyle = k % 2 === 0 ? "rgba(125,211,252,0.75)" : "rgba(253,224,71,0.75)";
-              ctx.lineWidth = 2.6;
+              ctx.strokeStyle = k % 2 === 0 ? "rgba(125,211,252,0.85)" : "rgba(253,224,71,0.85)";
+              ctx.lineWidth = 3;
               ctx.stroke();
               ctx.restore();
             }
           }
 
-          if (runeShatterTimer <= 0) {
-            drawCenterRuneR(mode === "climax_aim" ? 1 : 0.92, mode === "climax_aim" ? 1.05 : 0.92);
+          if (runeShatterTimer <= 0 && mode !== "level_clearing") {
+            const runeScale = mode === "climax_aim" ? (holdingRepulsor ? 1.12 + holdCharge * 0.16 : 1.08) : 0.92;
+            drawCenterRuneR(1, runeScale);
           }
 
           const ly = H * 0.88;
           ctx.save();
           ctx.beginPath(); ctx.arc(cx, ly, 15, 0, Math.PI * 2);
-          ctx.strokeStyle = repulsor >= 100 ? "#fde047" : "#7dd3fc";
+          ctx.strokeStyle = mode === "climax_aim" ? "#fde047" : "#7dd3fc";
           ctx.lineWidth = 2.4; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 14; ctx.stroke();
           ctx.beginPath(); ctx.arc(cx, ly, 5.5, 0, Math.PI * 2); ctx.fillStyle = "#fbbf24"; ctx.fill();
           ctx.restore();
