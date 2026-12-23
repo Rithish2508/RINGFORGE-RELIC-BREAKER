@@ -51,7 +51,7 @@
     }
     #rep-bar-wrap.visible { opacity: 1; }
     .rep-track {
-      height: 5px; width: 100%; border-radius: 999px;
+      height: 6px; width: 100%; border-radius: 999px;
       background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.25);
       overflow: hidden;
     }
@@ -145,8 +145,9 @@
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
     }
     .action-btn.repulsor.ready {
-      border-color: #38bdf8; color: #fef08a;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.55), inset 0 0 12px rgba(56, 189, 248, 0.25);
+      border-color: #fde047; color: #fef08a;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.95), rgba(30, 64, 175, 0.95));
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.72), inset 0 0 14px rgba(253, 224, 71, 0.35);
     }
     .deck-hint {
       text-align: center; font-size: 10px; letter-spacing: 0.16em;
@@ -410,41 +411,41 @@
           const sub = audioCtx.createOscillator();
           const sg = audioCtx.createGain();
           sub.type = "sine";
-          sub.frequency.setValueAtTime(112, now);
-          sub.frequency.exponentialRampToValueAtTime(20, now + 1.5);
-          sg.gain.setValueAtTime(0.76, now);
-          sg.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+          sub.frequency.setValueAtTime(118, now);
+          sub.frequency.exponentialRampToValueAtTime(19, now + 1.6);
+          sg.gain.setValueAtTime(0.82, now);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 1.7);
           sub.connect(sg); sg.connect(masterGain);
-          sub.start(now); sub.stop(now + 1.65);
+          sub.start(now); sub.stop(now + 1.75);
 
           const roarBuf = noiseBuffer(3.2, true);
-          const crackBuf = noiseBuffer(0.32, false);
-          [0, 0.4, 0.9, 1.5].forEach((delay, idx) => {
+          const crackBuf = noiseBuffer(0.34, false);
+          [0, 0.38, 0.86, 1.45].forEach((delay, idx) => {
             const t = now + delay;
-            const scale = idx === 0 ? 1 : Math.pow(0.56, idx);
+            const scale = idx === 0 ? 1 : Math.pow(0.58, idx);
             const n = audioCtx.createBufferSource();
             n.buffer = roarBuf;
             const lp = audioCtx.createBiquadFilter();
             lp.type = "lowpass";
-            lp.frequency.setValueAtTime(idx === 0 ? 820 : 480, t);
-            lp.frequency.exponentialRampToValueAtTime(60, t + 1.38);
+            lp.frequency.setValueAtTime(idx === 0 ? 920 : 520, t);
+            lp.frequency.exponentialRampToValueAtTime(58, t + 1.42);
             const ng = audioCtx.createGain();
             ng.gain.setValueAtTime(0.001, t);
-            ng.gain.linearRampToValueAtTime(0.72 * scale, t + 0.03);
-            ng.gain.exponentialRampToValueAtTime(0.001, t + 1.45);
+            ng.gain.linearRampToValueAtTime(0.78 * scale, t + 0.025);
+            ng.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
             n.connect(lp); lp.connect(ng); ng.connect(masterGain);
-            n.start(t); n.stop(t + 1.48);
+            n.start(t); n.stop(t + 1.55);
 
             if (idx === 0) {
               const c = audioCtx.createBufferSource();
               c.buffer = crackBuf;
               const hp = audioCtx.createBiquadFilter();
-              hp.type = "highpass"; hp.frequency.value = 1100;
+              hp.type = "highpass"; hp.frequency.value = 1150;
               const cg = audioCtx.createGain();
-              cg.gain.setValueAtTime(0.54, t);
-              cg.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+              cg.gain.setValueAtTime(0.6, t);
+              cg.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
               c.connect(hp); hp.connect(cg); cg.connect(masterGain);
-              c.start(t); c.stop(t + 0.28);
+              c.start(t); c.stop(t + 0.3);
             }
           });
         } catch (_) {}
@@ -469,39 +470,35 @@
         } catch (_) {}
       }
 
-      // Mechanical Repulsor engagement + vacuum/capacitor energy intake (no motor hum)
       function startRepulsorIntake() {
         if (!soundOn || !audioCtx || !masterGain || intakeNodes) return;
         try {
           const now = audioCtx.currentTime;
-          // Anvil lock-in transient
-          playMetalPartFit(0.75, 0.42);
+          playMetalPartFit(0.75, 0.44);
 
-          // Sweeping plasma intake noise
           const noise = audioCtx.createBufferSource();
           noise.buffer = noiseBuffer(2.2, false);
           noise.loop = true;
           const bp = audioCtx.createBiquadFilter();
           bp.type = "bandpass";
           bp.frequency.setValueAtTime(280, now);
-          bp.frequency.exponentialRampToValueAtTime(3400, now + 1.15);
+          bp.frequency.exponentialRampToValueAtTime(3600, now + 1.1);
           bp.Q.value = 5.5;
           const ng = audioCtx.createGain();
           ng.gain.setValueAtTime(0.001, now);
-          ng.gain.linearRampToValueAtTime(0.24, now + 0.08);
+          ng.gain.linearRampToValueAtTime(0.28, now + 0.08);
           noise.connect(bp); bp.connect(ng); ng.connect(masterGain);
           noise.start(now);
 
-          // High-tech capacitor charge sweep
           const osc = audioCtx.createOscillator();
           const og = audioCtx.createGain();
           const obp = audioCtx.createBiquadFilter();
           osc.type = "sine";
           osc.frequency.setValueAtTime(260, now);
-          osc.frequency.exponentialRampToValueAtTime(1420, now + 1.15);
+          osc.frequency.exponentialRampToValueAtTime(1520, now + 1.1);
           obp.type = "highpass"; obp.frequency.value = 240;
           og.gain.setValueAtTime(0.001, now);
-          og.gain.linearRampToValueAtTime(0.22, now + 0.08);
+          og.gain.linearRampToValueAtTime(0.25, now + 0.08);
           osc.connect(obp); obp.connect(og); og.connect(masterGain);
           osc.start(now);
 
@@ -577,7 +574,7 @@
 
       // ==================== VISUAL FX ====================
       let spinAngle = 0, shakeTime = 0, shakeMag = 0, flashAlpha = 0;
-      let shockwaves = [], sparks = [], shards = [], bolts = [], arcBeams = [], ambient = [];
+      let shockwaves = [], sparks = [], shards = [], bolts = [], arcBeams = [], blastWaves = [], ambient = [];
 
       for (let i = 0; i < 40; i++) {
         ambient.push({
@@ -616,10 +613,10 @@
         for (let b = 0; b < count; b++) {
           const a = (b / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
           const pts = [{ x: cx, y: cy }];
-          const maxL = R * 2.6;
+          const maxL = R * 2.75;
           for (let s = 1; s <= 8; s++) {
             const t = s / 8;
-            const j = (1 - t * 0.4) * 28;
+            const j = (1 - t * 0.4) * 30;
             pts.push({ x: cx + Math.cos(a) * maxL * t + (Math.random() - 0.5) * j, y: cy + Math.sin(a) * maxL * t + (Math.random() - 0.5) * j });
           }
           bolts.push({ pts, life: 1 });
@@ -636,9 +633,29 @@
         pts.push({ x: x2, y: y2 });
         arcBeams.push({ pts, life: 1 });
       }
+      function spawnFullEnergyBlast(targetX, targetY) {
+        const startY = H * 0.88;
+        blastWaves.push({
+          startX: cx,
+          startY,
+          targetX,
+          targetY,
+          life: 1,
+          duration: 0.72,
+          elapsed: 0
+        });
+        addShockwave(targetX, targetY, R * 3.4, "#fde047");
+        addShockwave(targetX, targetY, R * 2.5, "#38bdf8");
+        addBolts(14);
+        addSparks(targetX, targetY, 72, 180, 560, "gold");
+        addSparks(targetX, targetY, 48, 150, 480, "blue");
+        addShards(targetX, targetY, 34);
+        addShake(20, 0.65);
+        flashAlpha = 0.82;
+      }
 
       // ==================== GAME STATE ====================
-      let mode = "idle"; // idle | intro_rune | intro_parts | intro_title | play | climax_aim | climax_reveal | ended
+      let mode = "idle";
       let introTimer = 0, introThuds = [false, false, false, false];
       let level = 1, score = 0, combo = 0, arcCharge = 0;
       let ammo = 6, repulsor = 0, holdingRepulsor = false, holdCharge = 0;
@@ -657,8 +674,13 @@
         hudAmmo.textContent = `SHOTS ${ammo}`;
         hudAmmo.classList.toggle("danger", ammo <= 1);
         hudArc.textContent = arcCharge >= 3 ? "⚡ MAX" : `⚡ ${arcCharge}/3`;
-        repFill.style.width = `${Math.round(repulsor)}%`;
-        btnRepulsor.classList.toggle("ready", repulsor >= 100 || mode === "climax_aim");
+        const visualRep = holdingRepulsor ? Math.max(repulsor, holdCharge * 100) : repulsor;
+        repFill.style.width = `${Math.min(100, Math.round(visualRep))}%`;
+        const ready = repulsor >= 100 || mode === "climax_aim";
+        btnRepulsor.classList.toggle("ready", ready);
+        btnRepulsor.textContent = holdingRepulsor
+          ? `Charging ${Math.round(holdCharge * 100)}%`
+          : (ready ? "Release Full Blast" : `Repulsor ${Math.round(repulsor)}%`);
       }
 
       function openModal(title, stats, primaryText, onPrimary, secondaryText, onSecondary) {
@@ -686,7 +708,7 @@
 
         const isFinal = level === MAX_LEVEL;
         const count = isFinal ? 5 : Math.min(3 + Math.floor((level - 1) / 14), 8);
-        const isDual = isFinal || level >= 8 && level % 2 === 0;
+        const isDual = isFinal || (level >= 8 && level % 2 === 0);
         const hasReverse = isFinal || level >= 4;
         const hasOsc = isFinal || level >= 5;
         const hasDecoy = isFinal || level >= 3;
@@ -736,7 +758,9 @@
         hud.classList.add("visible");
         repBarWrap.classList.add("visible");
         deck.classList.add("visible");
-        deckHint.textContent = isFinal ? "Level 100 Finale: Break all rings, then Repulsor Blast R" : "Tap stage or press Fire Lock to hit golden gates";
+        deckHint.textContent = isFinal
+          ? "Level 100 Finale: Break all rings, then Hold & Release Blast on R"
+          : "Tap stage or press Fire Lock • Charge Repulsor to 100% for Full Blast";
         syncHud();
         startBeatLoop();
         showStatus(isFinal ? "FINAL BOSS — 40/60 CLIMAX" : `LEVEL ${level}`);
@@ -794,7 +818,7 @@
           matched.hitsNeeded -= 1;
           combo += 1;
           arcCharge = Math.min(3, arcCharge + 1);
-          repulsor = Math.min(100, repulsor + 28);
+          repulsor = Math.min(100, repulsor + 34);
 
           if (matched.hitsNeeded <= 0) {
             matched.locked = true;
@@ -805,7 +829,6 @@
             addShake(6, 0.14);
             flashAlpha = 0.16;
 
-            // Lightning Arc chain lock (zero slow-mo)
             if (arcCharge >= 3) {
               const extra = gates.find(g => !g.locked && !g.decoy);
               if (extra) {
@@ -881,18 +904,13 @@
         mode = "climax_reveal";
         climaxTimer = CLIMAX_DURATION_SEC;
         playMegaThunderBlast();
-        addShards(cx, cy, 42);
-        addShockwave(cx, cy, R * 3.1, "#38bdf8");
-        addBolts(12);
-        addSparks(cx, cy, 60, 180, 520, "blue");
-        addShake(18, 0.65);
-        flashAlpha = 0.78;
+        spawnFullEnergyBlast(cx, cy);
         if (navigator.vibrate) navigator.vibrate([60, 30, 120]);
-        save.bestScore = Math.max(save.bestScore, score + 1000);
         score += 1000;
+        save.bestScore = Math.max(save.bestScore, score);
         save.maxUnlocked = MAX_LEVEL;
         persistSave();
-        deckHint.textContent = "MJOLNIR UNLEASHED";
+        deckHint.textContent = "FULL ENERGY BLAST — MJOLNIR UNLEASHED";
         syncHud();
       }
 
@@ -906,43 +924,47 @@
         holdingRepulsor = true;
         holdCharge = 0;
         startRepulsorIntake();
+        syncHud();
       }
+
       function endHold() {
         if (!holdingRepulsor) return;
+        const chargedRatio = holdCharge;
         holdingRepulsor = false;
+        holdCharge = 0;
         stopRepulsorIntake();
-        if (holdCharge >= 0.42) {
+        syncHud();
+
+        if (chargedRatio >= 0.35) {
           repulsor = 0;
           syncHud();
           if (mode === "climax_aim" || level === MAX_LEVEL) {
             triggerClimaxReveal();
           } else {
             playMegaThunderBlast();
-            addBolts(8);
-            addShockwave(cx, cy, R * 2.4, "#38bdf8");
-            addShake(14, 0.35);
-            flashAlpha = 0.52;
+            spawnFullEnergyBlast(cx, cy);
+            if (navigator.vibrate) navigator.vibrate([50, 25, 90]);
             const lockedCount = gates.filter(g => !g.locked && !g.decoy).length;
             gates.forEach(g => { if (!g.decoy) { g.hitsNeeded = 0; g.locked = true; } });
-            score += lockedCount * 120;
+            score += lockedCount * 150 + 250;
             save.bestScore = Math.max(save.bestScore, score);
             save.maxUnlocked = Math.min(MAX_LEVEL, Math.max(save.maxUnlocked, level + 1));
             persistSave();
             stopBeatLoop();
             setTimeout(() => {
               openModal(
-                "REPULSOR BREACH",
-                `Level ${level} cleared!\nScore: ${score}  •  Best: ${save.bestScore}`,
+                "FULL ENERGY BLAST",
+                `Level ${level} obliterated!\nScore: ${score}  •  Best: ${save.bestScore}`,
                 "Next Level",
                 () => setupLevel(level + 1)
               );
-            }, 520);
+            }, 640);
           }
+        } else {
+          showStatus("HOLD LONGER TO CHARGE BLAST");
         }
-        holdCharge = 0;
       }
 
-      // ==================== CONTROLS ====================
       function startLaunch(e) {
         if (mode !== "idle") return;
         if (e && e.cancelable) e.preventDefault();
@@ -983,13 +1005,11 @@
         if (Number.isFinite(n) && n >= 1 && n <= save.maxUnlocked) setupLevel(Math.floor(n));
       });
 
-      // ==================== VECTOR ART ====================
       function drawTriquetraBackdrop(radius, alpha = 1) {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.globalAlpha = alpha;
 
-        // Outer celestial compass + 12 notches
         ctx.save();
         ctx.rotate(spinAngle * 0.42);
         ctx.strokeStyle = "#38bdf8";
@@ -1006,7 +1026,6 @@
         }
         ctx.restore();
 
-        // Twin-line Triquetra knot
         ctx.save();
         ctx.rotate(-spinAngle * 0.65);
         ctx.shadowColor = "#0ea5e9";
@@ -1025,7 +1044,6 @@
         });
         ctx.restore();
 
-        // Small inner golden medallion + orbiting micro-spell halo
         ctx.save();
         ctx.rotate(spinAngle * 1.15);
         ctx.strokeStyle = "#fde047";
@@ -1109,7 +1127,6 @@
         const pulse = 1 + Math.sin(spinAngle * 6) * 0.03;
         ctx.scale(pulse, pulse);
 
-        // Energy aura
         const aura = ctx.createRadialGradient(0, -18, 12, 0, -18, R * 1.15);
         aura.addColorStop(0, "rgba(56, 189, 248, 0.55)");
         aura.addColorStop(0.55, "rgba(251, 191, 36, 0.22)");
@@ -1117,7 +1134,6 @@
         ctx.fillStyle = aura;
         ctx.beginPath(); ctx.arc(0, -18, R * 1.15, 0, Math.PI * 2); ctx.fill();
 
-        // Handle
         ctx.shadowColor = "#38bdf8";
         ctx.shadowBlur = 24;
         ctx.fillStyle = "#64748b";
@@ -1127,11 +1143,9 @@
         for (let y = 16; y <= 76; y += 16) {
           ctx.beginPath(); ctx.moveTo(-9, y); ctx.lineTo(9, y + 6); ctx.stroke();
         }
-        // Pommel
         ctx.fillStyle = "#fbbf24";
         ctx.beginPath(); ctx.arc(0, 92, 12, 0, Math.PI * 2); ctx.fill();
 
-        // Hammer Head
         const hg = ctx.createLinearGradient(-64, -68, 64, -6);
         hg.addColorStop(0, "#f8fafc");
         hg.addColorStop(0.42, "#38bdf8");
@@ -1149,14 +1163,12 @@
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        // Engraved center band
         ctx.strokeStyle = "#020617";
         ctx.lineWidth = 3;
         ctx.strokeRect(-42, -52, 84, 32);
         ctx.restore();
       }
 
-      // ==================== MAIN LOOP ====================
       let lastTime = performance.now();
       function frame(now) {
         const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -1216,11 +1228,14 @@
             setupLevel(save.maxUnlocked);
           }
         } else if (mode === "play" || mode === "climax_aim") {
-          if (holdingRepulsor) holdCharge = Math.min(1, holdCharge + dt * 1.15);
+          if (holdingRepulsor) {
+            holdCharge = Math.min(1, holdCharge + dt * 1.15);
+            syncHud();
+          }
           reverseTimer -= dt;
           if (reverseTimer <= 0 && level >= 4) {
             ringDir *= -1;
-            reverseTimer = Math.max(2.2, 4.0 - level * 0.014);
+            reverseTimer = Math.max(2.3, 4.0 - level * 0.015);
             showStatus("SPIN REVERSED!");
           }
           ringAngle += ringSpeed * ringDir * dt;
@@ -1266,17 +1281,20 @@
           ctx.restore();
 
           if (holdingRepulsor) {
-            ctx.save();
-            ctx.beginPath(); ctx.arc(cx, cy, R * (1.1 - holdCharge * 0.65), 0, Math.PI * 2);
-            ctx.strokeStyle = `rgba(125,211,252,${0.4 + holdCharge * 0.5})`;
-            ctx.lineWidth = 3 + holdCharge * 4;
-            ctx.stroke();
-            ctx.restore();
+            // Inward intake rings + vacuum rays toward center R
+            for (let k = 0; k < 3; k++) {
+              const rRing = R * (1.55 - ((holdCharge * 1.1 + k * 0.33) % 1) * 1.1);
+              ctx.save();
+              ctx.beginPath(); ctx.arc(cx, cy, Math.max(8, rRing), 0, Math.PI * 2);
+              ctx.strokeStyle = k % 2 === 0 ? "rgba(125,211,252,0.75)" : "rgba(253,224,71,0.75)";
+              ctx.lineWidth = 2.6;
+              ctx.stroke();
+              ctx.restore();
+            }
           }
 
           drawCenterRuneR(mode === "climax_aim" ? 1 : 0.92, mode === "climax_aim" ? 1.05 : 0.92);
 
-          // Bottom launcher reticle
           const ly = H * 0.88;
           ctx.save();
           ctx.beginPath(); ctx.arc(cx, ly, 15, 0, Math.PI * 2);
@@ -1323,7 +1341,38 @@
           drawCenterRuneR(0.88, 0.92);
         }
 
-        // Shockwaves
+        // Full Energy Blast beam
+        for (let i = blastWaves.length - 1; i >= 0; i--) {
+          const bw = blastWaves[i];
+          bw.elapsed += dt;
+          bw.life = Math.max(0, 1 - bw.elapsed / bw.duration);
+          if (bw.life <= 0) { blastWaves.splice(i, 1); continue; }
+
+          ctx.save();
+          ctx.globalAlpha = bw.life;
+          const grad = ctx.createLinearGradient(bw.startX, bw.startY, bw.targetX, bw.targetY);
+          grad.addColorStop(0, "#38bdf8");
+          grad.addColorStop(0.5, "#ffffff");
+          grad.addColorStop(1, "#fde047");
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 28 * bw.life + 4;
+          ctx.shadowColor = "#38bdf8";
+          ctx.shadowBlur = 32;
+          ctx.beginPath();
+          ctx.moveTo(bw.startX, bw.startY);
+          ctx.lineTo(bw.targetX, bw.targetY);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 8 * bw.life + 2;
+          ctx.beginPath();
+          ctx.moveTo(bw.startX, bw.startY);
+          ctx.lineTo(bw.targetX, bw.targetY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         for (let i = shockwaves.length - 1; i >= 0; i--) {
           const sw = shockwaves[i];
           sw.r += (sw.maxR - sw.r) * dt * 7.2;
@@ -1332,7 +1381,6 @@
           ctx.save(); ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
           ctx.strokeStyle = sw.color; ctx.globalAlpha = sw.life * 0.85; ctx.lineWidth = 3.5 * sw.life + 0.6; ctx.stroke(); ctx.restore();
         }
-        // Arc Beams
         for (let i = arcBeams.length - 1; i >= 0; i--) {
           const ab = arcBeams[i];
           ab.life -= dt * 2.7;
@@ -1341,7 +1389,6 @@
           ab.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
           ctx.strokeStyle = `rgba(125,211,252,${ab.life})`; ctx.lineWidth = 4 * ab.life + 1; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 20; ctx.stroke(); ctx.restore();
         }
-        // Bolts
         for (let i = bolts.length - 1; i >= 0; i--) {
           const b = bolts[i];
           b.life -= dt * 2.4;
@@ -1350,7 +1397,6 @@
           b.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
           ctx.strokeStyle = `rgba(186,230,253,${b.life})`; ctx.lineWidth = 3 * b.life + 0.8; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 20; ctx.stroke(); ctx.restore();
         }
-        // Sparks
         for (let i = sparks.length - 1; i >= 0; i--) {
           const sp = sparks[i];
           sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vx *= 0.95; sp.vy *= 0.95;
@@ -1359,7 +1405,6 @@
           ctx.fillStyle = sp.hue === "blue" ? `rgba(125,211,252,${sp.life})` : `rgba(251,191,36,${sp.life})`;
           ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2); ctx.fill();
         }
-        // Shards
         for (let i = shards.length - 1; i >= 0; i--) {
           const sh = shards[i];
           sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 320 * dt;
