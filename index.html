@@ -97,11 +97,14 @@
 
     #title-splash {
       position: absolute; inset: 0; z-index: 20; pointer-events: none;
-      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-      padding-top: 12%; opacity: 0; transform: scale(0.92);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 8% 14px 10%; opacity: 0; transform: scale(0.92);
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
     #title-splash.visible { opacity: 1; transform: scale(1); }
+    .splash-top {
+      display: flex; flex-direction: column; align-items: center;
+    }
     .splash-word {
       font-size: clamp(22px, 6.8vw, 36px); font-weight: 950; letter-spacing: 0.16em;
       text-align: center; padding: 0 14px;
@@ -109,8 +112,11 @@
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.7));
     }
+    .splash-bottom {
+      display: flex; flex-direction: column; align-items: center;
+    }
     .splash-tag {
-      margin-top: 6px; font-size: 11px; letter-spacing: 0.3em;
+      font-size: 11px; letter-spacing: 0.3em;
       text-transform: uppercase; color: #bae6fd;
     }
     .splash-by {
@@ -209,9 +215,13 @@
       <canvas id="scene"></canvas>
       <div id="status-badge"></div>
       <div id="title-splash">
-        <div class="splash-word">RUNE LORD THUNDER RINGS</div>
-        <div class="splash-tag">Asgardian Lock Protocol</div>
-        <div class="splash-by">BY RITHESH</div>
+        <div class="splash-top">
+          <div class="splash-word">RUNE LORD THUNDER RINGS</div>
+        </div>
+        <div class="splash-bottom">
+          <div class="splash-tag">Asgardian Lock Protocol</div>
+          <div class="splash-by">BY RITHESH</div>
+        </div>
       </div>
       <div id="launch-overlay" role="button" aria-label="RUNE LORD THUNDER RINGS — Tap to Play">
         <div class="title-main">RUNE LORD THUNDER RINGS</div>
@@ -298,7 +308,7 @@
         canvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         cx = W * 0.5;
-        cy = H * 0.45;
+        cy = H * 0.48;
         R = Math.max(66, Math.min(W * 0.31, H * 0.22));
       }
       window.addEventListener("resize", resize);
