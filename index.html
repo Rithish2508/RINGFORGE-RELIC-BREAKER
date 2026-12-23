@@ -102,9 +102,7 @@
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
     #title-splash.visible { opacity: 1; transform: scale(1); }
-    .splash-top {
-      display: flex; flex-direction: column; align-items: center;
-    }
+    .splash-top { display: flex; flex-direction: column; align-items: center; }
     .splash-word {
       font-size: clamp(22px, 6.8vw, 36px); font-weight: 950; letter-spacing: 0.16em;
       text-align: center; padding: 0 14px;
@@ -112,9 +110,7 @@
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.7));
     }
-    .splash-bottom {
-      display: flex; flex-direction: column; align-items: center;
-    }
+    .splash-bottom { display: flex; flex-direction: column; align-items: center; }
     .splash-tag {
       font-size: 11px; letter-spacing: 0.3em;
       text-transform: uppercase; color: #bae6fd;
@@ -162,27 +158,29 @@
 
     #modal {
       position: absolute; inset: 0; z-index: 40; display: none;
-      align-items: center; justify-content: center;
-      background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(6px);
+      align-items: flex-end; justify-content: center; padding-bottom: 18px;
+      background: rgba(0, 0, 0, 0.42); backdrop-filter: blur(2px);
     }
     #modal.visible { display: flex; }
     .modal-card {
-      width: min(88%, 326px); padding: 24px 20px; border-radius: 20px;
-      background: linear-gradient(160deg, rgba(15, 23, 42, 0.98), rgba(2, 6, 23, 0.99));
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      box-shadow: 0 0 42px rgba(56, 189, 248, 0.25); text-align: center;
+      width: min(92%, 356px); padding: 20px 18px; border-radius: 20px;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(2, 6, 23, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.62);
+      box-shadow: 0 0 38px rgba(56, 189, 248, 0.28); text-align: center;
     }
-    .modal-title { font-size: 20px; font-weight: 950; letter-spacing: 0.12em; color: #fef08a; margin-bottom: 8px; }
-    .modal-stats { font-size: 13px; color: #cbd5e1; line-height: 1.7; margin-bottom: 16px; white-space: pre-line; }
+    .modal-title { font-size: 18px; font-weight: 950; letter-spacing: 0.12em; color: #fef08a; margin-bottom: 8px; }
+    .modal-stats { font-size: 13px; color: #e2e8f0; line-height: 1.65; margin-bottom: 14px; white-space: pre-line; }
+    .modal-row { display: flex; gap: 9px; }
     .modal-btn {
-      width: 100%; padding: 13px; border-radius: 999px; border: none;
-      font-size: 13px; font-weight: 850; letter-spacing: 0.14em; text-transform: uppercase;
+      flex: 1; padding: 12px; border-radius: 999px; border: none;
+      font-size: 12.5px; font-weight: 850; letter-spacing: 0.12em; text-transform: uppercase;
       background: linear-gradient(135deg, #fef08a, #f59e0b); color: #020617; cursor: pointer;
     }
     .modal-btn.secondary {
-      margin-top: 9px; background: rgba(30, 41, 59, 0.92); color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.95); color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.42);
     }
+    .modal-btn.full { width: 100%; flex: none; margin-top: 8px; }
 
     #blackout {
       position: absolute; inset: 0; z-index: 35; background: #000000;
@@ -242,8 +240,10 @@
       <div class="modal-card">
         <div class="modal-title" id="modal-title">LEVEL CLEARED</div>
         <div class="modal-stats" id="modal-stats"></div>
-        <button class="modal-btn" id="modal-primary" type="button">Next Level</button>
-        <button class="modal-btn secondary" id="modal-secondary" type="button" style="display:none;">Retry Level</button>
+        <div class="modal-row" id="modal-actions">
+          <button class="modal-btn" id="modal-primary" type="button">Next Level</button>
+          <button class="modal-btn secondary" id="modal-secondary" type="button" style="display:none;">Retry Level</button>
+        </div>
       </div>
     </div>
   </div>
@@ -253,6 +253,7 @@
       const MAX_LEVEL = 100;
       const CLIMAX_DURATION_SEC = 5.0;
       const STORAGE_KEY = "rune_lord_thunder_rings_save_v1";
+      const SEED_KEY = "rune_lord_thunder_rings_player_seed_v1";
 
       const stageWrap = document.getElementById("stage-wrap");
       const canvas = document.getElementById("scene");
@@ -281,8 +282,174 @@
       const modal = document.getElementById("modal");
       const modalTitle = document.getElementById("modal-title");
       const modalStats = document.getElementById("modal-stats");
+      const modalActions = document.getElementById("modal-actions");
       const modalPrimary = document.getElementById("modal-primary");
       const modalSecondary = document.getElementById("modal-secondary");
+
+      // ==================== 70/30 MARVEL ROSTER & PER-PLAYER SEED ====================
+      const THOR_FINALE = {
+        name: "THOR",
+        emblem: "mjolnir",
+        color: "#38bdf8",
+        glow: "#fde047",
+        tier: "finale"
+      };
+
+      const WELL_KNOWN_70 = [
+        { name: "IRON MAN", emblem: "arc", color: "#ef4444", glow: "#facc15" },
+        { name: "CAPTAIN AMERICA", emblem: "shield", color: "#2563eb", glow: "#e2e8f0" },
+        { name: "HULK", emblem: "fist", color: "#22c55e", glow: "#bef264" },
+        { name: "BLACK WIDOW", emblem: "hourglass", color: "#dc2626", glow: "#f8fafc" },
+        { name: "HAWKEYE", emblem: "arrow", color: "#7e22ce", glow: "#c084fc" },
+        { name: "SPIDER-MAN", emblem: "web", color: "#e11d48", glow: "#38bdf8" },
+        { name: "DOCTOR STRANGE", emblem: "eye", color: "#f59e0b", glow: "#34d399" },
+        { name: "BLACK PANTHER", emblem: "claw", color: "#6366f1", glow: "#a855f7" },
+        { name: "SCARLET WITCH", emblem: "hex", color: "#e11d48", glow: "#fb7185" },
+        { name: "VISION", emblem: "stone", color: "#eab308", glow: "#f43f5e" },
+        { name: "CAPTAIN MARVEL", emblem: "star", color: "#f97316", glow: "#38bdf8" },
+        { name: "LOKI", emblem: "horns", color: "#10b981", glow: "#fde047" },
+        { name: "THANOS", emblem: "gauntlet", color: "#9333ea", glow: "#fbbf24" },
+        { name: "DEADPOOL", emblem: "blades", color: "#b91c1c", glow: "#1e293b" },
+        { name: "WOLVERINE", emblem: "claw", color: "#eab308", glow: "#38bdf8" },
+        { name: "GROOT", emblem: "branch", color: "#84cc16", glow: "#d97706" },
+        { name: "ROCKET", emblem: "crosshair", color: "#ea580c", glow: "#fdba74" },
+        { name: "STAR-LORD", emblem: "visor", color: "#be123c", glow: "#fbbf24" },
+        { name: "GAMORA", emblem: "blades", color: "#16a34a", glow: "#f472b6" },
+        { name: "DRAX", emblem: "blades", color: "#64748b", glow: "#ef4444" },
+        { name: "MANTIS", emblem: "antennae", color: "#4ade80", glow: "#facc15" },
+        { name: "NEBULA", emblem: "circuit", color: "#0284c7", glow: "#c084fc" },
+        { name: "ANT-MAN", emblem: "atom", color: "#dc2626", glow: "#94a3b8" },
+        { name: "WASP", emblem: "wings", color: "#facc15", glow: "#38bdf8" },
+        { name: "FALCON", emblem: "wings", color: "#f8fafc", glow: "#ef4444" },
+        { name: "WINTER SOLDIER", emblem: "star", color: "#475569", glow: "#e2e8f0" },
+        { name: "VALKYRIE", emblem: "wings", color: "#0ea5e9", glow: "#fde047" },
+        { name: "SHURI", emblem: "gauntlet", color: "#38bdf8", glow: "#a855f7" },
+        { name: "MOON KNIGHT", emblem: "crescent", color: "#f8fafc", glow: "#cbd5e1" },
+        { name: "MS. MARVEL", emblem: "lightning", color: "#3b82f6", glow: "#ef4444" },
+        { name: "SHE-HULK", emblem: "fist", color: "#10b981", glow: "#a855f7" },
+        { name: "PROFESSOR X", emblem: "mind", color: "#0284c7", glow: "#fde047" },
+        { name: "MAGNETO", emblem: "helm", color: "#dc2626", glow: "#c084fc" },
+        { name: "STORM", emblem: "lightning", color: "#e2e8f0", glow: "#38bdf8" },
+        { name: "CYCLOPS", emblem: "visor", color: "#ef4444", glow: "#fde047" },
+        { name: "JEAN GREY", emblem: "phoenix", color: "#f97316", glow: "#fde047" },
+        { name: "MYSTIQUE", emblem: "hex", color: "#2563eb", glow: "#facc15" },
+        { name: "NIGHTCRAWLER", emblem: "teleport", color: "#4f46e5", glow: "#f43f5e" },
+        { name: "COLOSSUS", emblem: "shield", color: "#94a3b8", glow: "#ef4444" },
+        { name: "ICEMAN", emblem: "crystal", color: "#06b6d4", glow: "#e0f2fe" },
+        { name: "GHOST RIDER", emblem: "flame", color: "#ea580c", glow: "#fde047" },
+        { name: "SILVER SURFER", emblem: "orb", color: "#cbd5e1", glow: "#38bdf8" },
+        { name: "DAREDEVIL", emblem: "horns", color: "#991b1b", glow: "#f87171" },
+        { name: "PUNISHER", emblem: "skull", color: "#f8fafc", glow: "#64748b" },
+        { name: "NICK FURY", emblem: "shield", color: "#334155", glow: "#38bdf8" },
+        { name: "WAR MACHINE", emblem: "arc", color: "#64748b", glow: "#38bdf8" },
+        { name: "RESCUE", emblem: "arc", color: "#06b6d4", glow: "#a855f7" },
+        { name: "ULTRON", emblem: "circuit", color: "#ef4444", glow: "#f87171" },
+        { name: "KANG", emblem: "hex", color: "#14b8a6", glow: "#a855f7" },
+        { name: "VENOM", emblem: "fangs", color: "#1e293b", glow: "#f8fafc" },
+        { name: "CARNAGE", emblem: "claw", color: "#e11d48", glow: "#0f172a" },
+        { name: "GREEN GOBLIN", emblem: "orb", color: "#16a34a", glow: "#f97316" },
+        { name: "DOC OCK", emblem: "atom", color: "#eab308", glow: "#22c55e" },
+        { name: "MILES MORALES", emblem: "web", color: "#0f172a", glow: "#ef4444" },
+        { name: "GHOST-SPIDER", emblem: "web", color: "#f8fafc", glow: "#ec4899" },
+        { name: "AMERICA CHAVEZ", emblem: "star", color: "#2563eb", glow: "#f43f5e" },
+        { name: "WONG", emblem: "eye", color: "#f59e0b", glow: "#38bdf8" },
+        { name: "HEIMDALL", emblem: "eye", color: "#eab308", glow: "#38bdf8" },
+        { name: "ODIN", emblem: "helm", color: "#fbbf24", glow: "#38bdf8" },
+        { name: "HELA", emblem: "horns", color: "#15803d", glow: "#22c55e" },
+        { name: "GORR", emblem: "blades", color: "#cbd5e1", glow: "#94a3b8" },
+        { name: "PEGGY CARTER", emblem: "shield", color: "#1d4ed8", glow: "#fde047" },
+        { name: "GAMBIT", emblem: "crystal", color: "#a855f7", glow: "#ec4899" },
+        { name: "ROGUE", emblem: "crystal", color: "#22c55e", glow: "#facc15" },
+        { name: "JUBILEE", emblem: "flame", color: "#facc15", glow: "#ec4899" },
+        { name: "CABLE", emblem: "circuit", color: "#38bdf8", glow: "#fde047" },
+        { name: "DOMINO", emblem: "star", color: "#f8fafc", glow: "#1e293b" },
+        { name: "BEAST", emblem: "fist", color: "#2563eb", glow: "#93c5fd" },
+        { name: "ARCHANGEL", emblem: "wings", color: "#e2e8f0", glow: "#ec4899" },
+        { name: "DOCTOR DOOM", emblem: "helm", color: "#15803d", glow: "#cbd5e1" }
+      ];
+
+      const DEEP_30 = [
+        { name: "NOVA", emblem: "star", color: "#eab308", glow: "#ef4444" },
+        { name: "BETA RAY BILL", emblem: "mjolnir", color: "#d97706", glow: "#38bdf8" },
+        { name: "ADAM WARLOCK", emblem: "stone", color: "#facc15", glow: "#38bdf8" },
+        { name: "QUASAR", emblem: "orb", color: "#22c55e", glow: "#fde047" },
+        { name: "MOON DRAGON", emblem: "crescent", color: "#c084fc", glow: "#f8fafc" },
+        { name: "SILVER SAMURAI", emblem: "blades", color: "#64748b", glow: "#22c55e" },
+        { name: "KRAVEN", emblem: "arrow", color: "#ca8a04", glow: "#16a34a" },
+        { name: "BISHOP", emblem: "circuit", color: "#0284c7", glow: "#facc15" },
+        { name: "FORGE", emblem: "circuit", color: "#f97316", glow: "#38bdf8" },
+        { name: "HAVOK", emblem: "atom", color: "#38bdf8", glow: "#f8fafc" },
+        { name: "POLARIS", emblem: "helm", color: "#10b981", glow: "#a855f7" },
+        { name: "PSYLOCKE", emblem: "crystal", color: "#9333ea", glow: "#f472b6" },
+        { name: "SUNSPOT", emblem: "flame", color: "#1e1b4b", glow: "#f97316" },
+        { name: "WARLOCK (NEW MUTANTS)", emblem: "circuit", color: "#eab308", glow: "#4ade80" },
+        { name: "DARKHAWK", emblem: "wings", color: "#7c3aed", glow: "#facc15" },
+        { name: "SENTRY", emblem: "sun", color: "#fde047", glow: "#f97316" },
+        { name: "BLUE MARVEL", emblem: "orb", color: "#2563eb", glow: "#38bdf8" },
+        { name: "HYPERION", emblem: "sun", color: "#f59e0b", glow: "#fef08a" },
+        { name: "SOVEREIGN AYESHA", emblem: "orb", color: "#facc15", glow: "#fef9c3" },
+        { name: "COLLECTOR", emblem: "stone", color: "#a855f7", glow: "#38bdf8" },
+        { name: "GRANDMASTER", emblem: "crystal", color: "#06b6d4", glow: "#facc15" },
+        { name: "EGO", emblem: "orb", color: "#38bdf8", glow: "#fde047" },
+        { name: "CHRONOS", emblem: "eye", color: "#6366f1", glow: "#38bdf8" },
+        { name: "AGAMOTTO", emblem: "eye", color: "#eab308", glow: "#10b981" },
+        { name: "KNULL", emblem: "blades", color: "#334155", glow: "#ef4444" },
+        { name: "MAGIK", emblem: "blades", color: "#eab308", glow: "#f43f5e" },
+        { name: "IRON FIST", emblem: "fist", color: "#16a34a", glow: "#fde047" },
+        { name: "LUKE CAGE", emblem: "shield", color: "#f59e0b", glow: "#fde047" },
+        { name: "HELLCAT", emblem: "claw", color: "#eab308", glow: "#2563eb" },
+        { name: "PHYLAVEL", emblem: "crystal", color: "#0ea5e9", glow: "#facc15" }
+      ];
+
+      function getOrCreatePlayerSeed() {
+        let seed = 0;
+        try {
+          const raw = localStorage.getItem(SEED_KEY);
+          if (raw) seed = Number(raw) >>> 0;
+        } catch (_) {}
+        if (!seed) {
+          seed = ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 133742;
+          try { localStorage.setItem(SEED_KEY, String(seed)); } catch (_) {}
+        }
+        return seed;
+      }
+
+      function mulberry32(a) {
+        return function () {
+          let t = (a += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function buildPlayerRoster() {
+        const rand = mulberry32(getOrCreatePlayerSeed());
+        const pool = [];
+        // 70 well-known + 30 deeper slots across 1..99
+        for (let i = 0; i < 99; i++) {
+          const isDeep = (i % 10) >= 7; // 30% deep, 70% well-known
+          if (isDeep) {
+            pool.push(DEEP_30[i % DEEP_30.length]);
+          } else {
+            pool.push(WELL_KNOWN_70[i % WELL_KNOWN_70.length]);
+          }
+        }
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+        pool.push(THOR_FINALE); // Level 100 permanently Thor
+        return pool;
+      }
+
+      const roster = buildPlayerRoster();
+      function getLevelCharacter(lvl) {
+        if (lvl >= MAX_LEVEL) return THOR_FINALE;
+        return roster[Math.max(0, Math.min(98, lvl - 1))];
+      }
 
       let save = { maxUnlocked: 1, bestScore: 0, stars: 0 };
       try {
@@ -583,6 +750,7 @@
       let spinAngle = 0, shakeTime = 0, shakeMag = 0, flashAlpha = 0;
       let shockwaves = [], sparks = [], shards = [], bolts = [], arcBeams = [], blastWaves = [], runePieces = [], ambient = [];
       let runeShatterTimer = 0;
+      let revealChar = null, revealAlpha = 0;
 
       for (let i = 0; i < 40; i++) {
         ambient.push({
@@ -661,18 +829,12 @@
           const angle = Math.atan2(my, mx) + (Math.random() - 0.5) * 0.6;
           const speed = 190 + Math.random() * 260;
           runePieces.push({
-            x: cx + mx,
-            y: cy + my,
-            x1: (x1 - (x1 + x2) * 0.5) * s,
-            y1: (y1 - (y1 + y2) * 0.5) * s,
-            x2: (x2 - (x1 + x2) * 0.5) * s,
-            y2: (y2 - (y1 + y2) * 0.5) * s,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 90,
-            rot: 0,
-            vrot: (Math.random() - 0.5) * 16,
-            life: 1,
-            decay: 0.85 + Math.random() * 0.4,
+            x: cx + mx, y: cy + my,
+            x1: (x1 - (x1 + x2) * 0.5) * s, y1: (y1 - (y1 + y2) * 0.5) * s,
+            x2: (x2 - (x1 + x2) * 0.5) * s, y2: (y2 - (y1 + y2) * 0.5) * s,
+            vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 90,
+            rot: 0, vrot: (Math.random() - 0.5) * 16,
+            life: 1, decay: 0.85 + Math.random() * 0.4,
             lw: Math.max(4, s * 0.24),
             color: idx % 2 === 0 ? "#fde047" : "#7dd3fc"
           });
@@ -680,20 +842,14 @@
         runeShatterTimer = 1.25;
       }
 
-      function spawnFullEnergyBlast(targetX, targetY) {
+      function spawnFullEnergyBlast(targetX, targetY, charObj) {
         const startY = H * 0.88;
-        blastWaves.push({
-          startX: cx,
-          startY,
-          targetX,
-          targetY,
-          life: 1,
-          duration: 0.78,
-          elapsed: 0
-        });
+        blastWaves.push({ startX: cx, startY, targetX, targetY, life: 1, duration: 0.78, elapsed: 0 });
         spawnRunePieces(1.0);
-        addShockwave(targetX, targetY, R * 3.4, "#fde047");
-        addShockwave(targetX, targetY, R * 2.5, "#38bdf8");
+        const c1 = charObj ? charObj.color : "#38bdf8";
+        const c2 = charObj ? charObj.glow : "#fde047";
+        addShockwave(targetX, targetY, R * 3.4, c2);
+        addShockwave(targetX, targetY, R * 2.5, c1);
         addBolts(14);
         addSparks(targetX, targetY, 72, 180, 560, "gold");
         addSparks(targetX, targetY, 48, 150, 480, "blue");
@@ -708,7 +864,8 @@
       let level = 1, score = 0, combo = 0, arcCharge = 0;
       let ammo = 6, repulsor = 0, holdingRepulsor = false, holdCharge = 0;
       let ringAngle = 0, innerAngle = 0, ringSpeed = 1.35, ringDir = 1, reverseTimer = 999;
-      let gates = [], shot = null, climaxTimer = 0, modalAction = null;
+      let gates = [], shot = null, climaxTimer = 0;
+      let onPrimaryAction = null, onSecondaryAction = null;
 
       function showStatus(text) {
         statusBadge.textContent = text;
@@ -737,21 +894,25 @@
         modalTitle.textContent = title;
         modalStats.textContent = stats;
         modalPrimary.textContent = primaryText;
-        modalAction = onPrimary;
+        onPrimaryAction = onPrimary;
         if (secondaryText && onSecondary) {
           modalSecondary.textContent = secondaryText;
           modalSecondary.style.display = "block";
-          modalSecondary.onclick = () => { modal.classList.remove("visible"); onSecondary(); };
+          modalActions.classList.remove("single");
+          onSecondaryAction = onSecondary;
         } else {
           modalSecondary.style.display = "none";
+          onSecondaryAction = null;
         }
         modal.classList.add("visible");
       }
-      modalPrimary.onclick = () => { modal.classList.remove("visible"); if (modalAction) modalAction(); };
+      modalPrimary.onclick = () => { modal.classList.remove("visible"); if (onPrimaryAction) onPrimaryAction(); };
+      modalSecondary.onclick = () => { modal.classList.remove("visible"); if (onSecondaryAction) onSecondaryAction(); };
 
       function setupLevel(lvl) {
         level = Math.min(MAX_LEVEL, Math.max(1, lvl));
         shot = null; holdingRepulsor = false; holdCharge = 0; runeShatterTimer = 0; runePieces = [];
+        revealChar = null; revealAlpha = 0;
         repulsor = 0;
         stopRepulsorIntake();
         blackout.classList.remove("active");
@@ -814,7 +975,7 @@
           : "Tap stage or Fire Lock • Shatter center ᚱ after clearing rings";
         syncHud();
         startBeatLoop();
-        showStatus(isFinal ? "FINAL BOSS — 40/60 CLIMAX" : `LEVEL ${level}`);
+        showStatus(isFinal ? "FINAL BOSS — THOR CLIMAX" : `LEVEL ${level}`);
       }
 
       function normalizeAngle(a) {
@@ -924,16 +1085,48 @@
       function triggerClimaxReveal() {
         stopBeatLoop();
         mode = "climax_reveal";
+        revealChar = THOR_FINALE;
+        revealAlpha = 1;
         climaxTimer = CLIMAX_DURATION_SEC;
         playMegaThunderBlast();
-        spawnFullEnergyBlast(cx, cy);
+        spawnFullEnergyBlast(cx, cy, THOR_FINALE);
         if (navigator.vibrate) navigator.vibrate([60, 30, 120]);
         score += 1000;
         save.bestScore = Math.max(save.bestScore, score);
         save.maxUnlocked = MAX_LEVEL;
         persistSave();
-        deckHint.textContent = "RUNE SHATTERED — MJOLNIR UNLEASHED";
+        deckHint.textContent = "RUNE SHATTERED — THOR MJOLNIR UNLEASHED";
         syncHud();
+      }
+
+      function openLogoQuizModal(charObj) {
+        const goNext = () => setupLevel(level + 1);
+        openModal(
+          "LOGO QUIZ",
+          "Did you recognize this character from their logo?",
+          "YES",
+          () => {
+            score += 150;
+            save.bestScore = Math.max(save.bestScore, score);
+            persistSave();
+            syncHud();
+            openModal(
+              `REVEALED: ${charObj.name}`,
+              `+150 BONUS • Score: ${score} • Stars: ${save.stars} ⭐`,
+              "Next Level",
+              goNext
+            );
+          },
+          "NO",
+          () => {
+            openModal(
+              `IT WAS: ${charObj.name}`,
+              `Score: ${score} • Stars: ${save.stars} ⭐`,
+              "Next Level",
+              goNext
+            );
+          }
+        );
       }
 
       function beginHoldRune() {
@@ -959,27 +1152,22 @@
           if (level === MAX_LEVEL) {
             triggerClimaxReveal();
           } else {
+            const charObj = getLevelCharacter(level);
+            revealChar = charObj;
+            revealAlpha = 1;
             mode = "level_clearing";
             stopBeatLoop();
             playMegaThunderBlast();
-            spawnFullEnergyBlast(cx, cy);
+            spawnFullEnergyBlast(cx, cy, charObj);
             if (navigator.vibrate) navigator.vibrate([50, 25, 90]);
             score += 250;
             save.bestScore = Math.max(save.bestScore, score);
             save.maxUnlocked = Math.min(MAX_LEVEL, Math.max(save.maxUnlocked, level + 1));
             save.stars += 1;
             persistSave();
-            deckHint.textContent = "RUNE SHATTERED!";
-            setTimeout(() => {
-              openModal(
-                `LEVEL ${level} CLEARED`,
-                `Rune shattered!\nScore: ${score}  •  Best: ${save.bestScore}\nStars: ${save.stars} ⭐`,
-                "Next Level",
-                () => setupLevel(level + 1),
-                "Retry Level",
-                () => setupLevel(level)
-              );
-            }, 950);
+            deckHint.textContent = "LOGO REVEALED — QUIZ TIME";
+            syncHud();
+            setTimeout(() => openLogoQuizModal(charObj), 950);
           }
         } else {
           showStatus("HOLD ᚱ SLIGHTLY LONGER");
@@ -1044,17 +1232,17 @@
         if (mode === "play" || mode === "climax_aim") setupLevel(level);
       });
 
-      function drawTriquetraBackdrop(radius, alpha = 1) {
+      function drawTriquetraBackdrop(radius, alpha = 1, neonColor = "#38bdf8", glowColor = "#fde047") {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.globalAlpha = alpha;
 
         ctx.save();
         ctx.rotate(spinAngle * 0.42);
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 2.6;
-        ctx.shadowColor = "#38bdf8";
-        ctx.shadowBlur = 18;
+        ctx.strokeStyle = neonColor;
+        ctx.lineWidth = 3.2;
+        ctx.shadowColor = neonColor;
+        ctx.shadowBlur = 26;
         ctx.beginPath(); ctx.arc(0, 0, radius * 1.18, 0, Math.PI * 2); ctx.stroke();
         for (let i = 0; i < 12; i++) {
           const a = (i / 12) * Math.PI * 2;
@@ -1067,10 +1255,11 @@
 
         ctx.save();
         ctx.rotate(-spinAngle * 0.65);
-        ctx.shadowColor = "#0ea5e9";
-        ctx.shadowBlur = 16;
+        ctx.shadowColor = neonColor;
+        ctx.shadowBlur = 20;
         [1.0, 0.89].forEach((sc, k) => {
-          ctx.strokeStyle = k === 0 ? "#7dd3fc" : "rgba(253, 224, 71, 0.72)";
+          ctx.strokeStyle = k === 0 ? neonColor : glowColor;
+          ctx.globalAlpha = alpha * (k === 0 ? 0.95 : 0.65);
           ctx.lineWidth = k === 0 ? 2.6 : 1.7;
           for (let i = 0; i < 3; i++) {
             ctx.save();
@@ -1085,17 +1274,17 @@
 
         ctx.save();
         ctx.rotate(spinAngle * 1.15);
-        ctx.strokeStyle = "#fde047";
+        ctx.strokeStyle = glowColor;
         ctx.lineWidth = 2.2;
-        ctx.shadowColor = "#f59e0b";
-        ctx.shadowBlur = 16;
+        ctx.shadowColor = glowColor;
+        ctx.shadowBlur = 18;
         ctx.beginPath(); ctx.arc(0, 0, radius * 0.44, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([4, 7]);
-        ctx.strokeStyle = "rgba(125, 211, 252, 0.85)";
+        ctx.strokeStyle = neonColor;
         ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.arc(0, 0, radius * 0.54, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = "#fef08a";
+        ctx.fillStyle = glowColor;
         ctx.beginPath(); ctx.arc(radius * 0.54, 0, 3.2, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
 
@@ -1155,6 +1344,115 @@
           ctx.closePath();
           ctx.fill();
           ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawCharacterEmblem(charObj, alpha = 1) {
+        if (!charObj || alpha <= 0.01) return;
+        if (charObj.emblem === "mjolnir") {
+          drawMjolnirPortrait(alpha);
+          return;
+        }
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.globalAlpha = alpha;
+        const pulse = 1 + Math.sin(spinAngle * 5) * 0.04;
+        ctx.scale(pulse, pulse);
+
+        const aura = ctx.createRadialGradient(0, 0, 10, 0, 0, R * 0.92);
+        aura.addColorStop(0, charObj.color + "88");
+        aura.addColorStop(0.65, charObj.glow + "26");
+        aura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath(); ctx.arc(0, 0, R * 0.92, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = charObj.glow;
+        ctx.shadowColor = charObj.color;
+        ctx.shadowBlur = 24;
+        ctx.lineWidth = 4;
+
+        const r = R * 0.44;
+        switch (charObj.emblem) {
+          case "shield":
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = charObj.color;
+            for (let i = 0; i < 5; i++) {
+              const a1 = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+              const a2 = a1 + Math.PI / 5;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(a1) * r * 0.45, Math.sin(a1) * r * 0.45);
+              ctx.lineTo(Math.cos(a2) * r * 0.18, Math.sin(a2) * r * 0.18);
+              ctx.closePath(); ctx.fill();
+            }
+            break;
+          case "arc":
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2); ctx.stroke();
+            break;
+          case "web":
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2); ctx.stroke();
+            for (let i = 0; i < 6; i++) {
+              const a = (i / 6) * Math.PI * 2;
+              ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * 0.85, Math.sin(a) * r * 0.85); ctx.stroke();
+            }
+            break;
+          case "claw":
+            for (let i = -1; i <= 1; i++) {
+              ctx.beginPath();
+              ctx.moveTo(i * r * 0.35, r * 0.72);
+              ctx.quadraticCurveTo(i * r * 0.48, 0, i * r * 0.25, -r * 0.82);
+              ctx.stroke();
+            }
+            break;
+          case "hex":
+          case "stone":
+          case "crystal":
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const a = (i / 6) * Math.PI * 2;
+              const x = Math.cos(a) * r * 0.85, y = Math.sin(a) * r * 0.85;
+              i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.closePath(); ctx.stroke();
+            break;
+          case "lightning":
+            ctx.beginPath();
+            ctx.moveTo(r * 0.2, -r * 0.9); ctx.lineTo(-r * 0.45, r * 0.05);
+            ctx.lineTo(r * 0.05, r * 0.05); ctx.lineTo(-r * 0.25, r * 0.9);
+            ctx.lineTo(r * 0.52, -r * 0.12); ctx.lineTo(r * 0.05, -r * 0.12);
+            ctx.closePath(); ctx.stroke();
+            break;
+          case "star":
+          case "sun":
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+              const rad = i % 2 === 0 ? r * 0.9 : r * 0.38;
+              const a = (i * Math.PI) / 5 - Math.PI / 2;
+              i === 0 ? ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad) : ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath(); ctx.stroke();
+            break;
+          case "eye":
+            ctx.beginPath();
+            ctx.moveTo(-r, 0); ctx.quadraticCurveTo(0, -r * 0.65, r, 0);
+            ctx.quadraticCurveTo(0, r * 0.65, -r, 0); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.stroke();
+            break;
+          case "horns":
+          case "helm":
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.85, -r * 0.65); ctx.quadraticCurveTo(-r * 0.5, r * 0.45, 0, r * 0.72);
+            ctx.quadraticCurveTo(r * 0.5, r * 0.45, r * 0.85, -r * 0.65); ctx.stroke();
+            break;
+          case "blades":
+            ctx.beginPath(); ctx.moveTo(-r * 0.7, r * 0.6); ctx.lineTo(r * 0.7, -r * 0.7); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(r * 0.7, r * 0.6); ctx.lineTo(-r * 0.7, -r * 0.7); ctx.stroke();
+            break;
+          default:
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.75, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-r * 0.45, 0); ctx.lineTo(r * 0.45, 0); ctx.moveTo(0, -r * 0.45); ctx.lineTo(0, r * 0.45); ctx.stroke();
         }
         ctx.restore();
       }
@@ -1232,6 +1530,9 @@
         }
 
         spinAngle += (mode === "play" || mode === "climax_aim" ? 1.05 : 0.55) * dt;
+        const activeChar = revealChar || getLevelCharacter(level);
+        const ringNeon = (mode === "level_clearing" || mode === "climax_reveal") && activeChar ? activeChar.color : "#38bdf8";
+        const ringGlow = (mode === "level_clearing" || mode === "climax_reveal") && activeChar ? activeChar.glow : "#fde047";
 
         if (mode === "intro_rune") {
           introTimer += dt;
@@ -1290,7 +1591,11 @@
             }
           }
 
-          drawTriquetraBackdrop(R * 0.94, mode === "climax_aim" ? 0.85 : 0.56);
+          drawTriquetraBackdrop(R * 0.94, mode === "level_clearing" ? 0.95 : (mode === "climax_aim" ? 0.85 : 0.56), ringNeon, ringGlow);
+
+          if (mode === "level_clearing" && revealChar) {
+            drawCharacterEmblem(revealChar, revealAlpha);
+          }
 
           ctx.save();
           ctx.translate(cx, cy);
@@ -1378,7 +1683,7 @@
           climaxTimer -= dt;
           const progress = 1 - Math.max(0, climaxTimer) / CLIMAX_DURATION_SEC;
           if (Math.random() < 0.25) addBolts(3);
-          drawTriquetraBackdrop(R * 0.96, 0.35);
+          drawTriquetraBackdrop(R * 0.96, 0.48, "#38bdf8", "#fde047");
           drawMjolnirPortrait(progress);
 
           ctx.fillStyle = "#bae6fd";
@@ -1406,25 +1711,14 @@
 
         for (let i = runePieces.length - 1; i >= 0; i--) {
           const rp = runePieces[i];
-          rp.x += rp.vx * dt;
-          rp.y += rp.vy * dt;
-          rp.vy += 420 * dt;
-          rp.rot += rp.vrot * dt;
-          rp.life -= rp.decay * dt;
+          rp.x += rp.vx * dt; rp.y += rp.vy * dt; rp.vy += 420 * dt;
+          rp.rot += rp.vrot * dt; rp.life -= rp.decay * dt;
           if (rp.life <= 0) { runePieces.splice(i, 1); continue; }
           ctx.save();
-          ctx.translate(rp.x, rp.y);
-          ctx.rotate(rp.rot);
-          ctx.globalAlpha = rp.life;
-          ctx.strokeStyle = rp.color;
-          ctx.lineWidth = rp.lw;
-          ctx.lineCap = "round";
-          ctx.shadowColor = "#fbbf24";
-          ctx.shadowBlur = 18;
-          ctx.beginPath();
-          ctx.moveTo(rp.x1, rp.y1);
-          ctx.lineTo(rp.x2, rp.y2);
-          ctx.stroke();
+          ctx.translate(rp.x, rp.y); ctx.rotate(rp.rot); ctx.globalAlpha = rp.life;
+          ctx.strokeStyle = rp.color; ctx.lineWidth = rp.lw; ctx.lineCap = "round";
+          ctx.shadowColor = "#fbbf24"; ctx.shadowBlur = 18;
+          ctx.beginPath(); ctx.moveTo(rp.x1, rp.y1); ctx.lineTo(rp.x2, rp.y2); ctx.stroke();
           ctx.restore();
         }
 
@@ -1433,36 +1727,21 @@
           bw.elapsed += dt;
           bw.life = Math.max(0, 1 - bw.elapsed / bw.duration);
           if (bw.life <= 0) { blastWaves.splice(i, 1); continue; }
-
           ctx.save();
           ctx.globalAlpha = bw.life;
           const grad = ctx.createLinearGradient(bw.startX, bw.startY, bw.targetX, bw.targetY);
-          grad.addColorStop(0, "#38bdf8");
-          grad.addColorStop(0.5, "#ffffff");
-          grad.addColorStop(1, "#fde047");
-
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 28 * bw.life + 4;
-          ctx.shadowColor = "#38bdf8";
-          ctx.shadowBlur = 32;
-          ctx.beginPath();
-          ctx.moveTo(bw.startX, bw.startY);
-          ctx.lineTo(bw.targetX, bw.targetY);
-          ctx.stroke();
-
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 8 * bw.life + 2;
-          ctx.beginPath();
-          ctx.moveTo(bw.startX, bw.startY);
-          ctx.lineTo(bw.targetX, bw.targetY);
-          ctx.stroke();
+          grad.addColorStop(0, "#38bdf8"); grad.addColorStop(0.5, "#ffffff"); grad.addColorStop(1, "#fde047");
+          ctx.strokeStyle = grad; ctx.lineWidth = 28 * bw.life + 4;
+          ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 32;
+          ctx.beginPath(); ctx.moveTo(bw.startX, bw.startY); ctx.lineTo(bw.targetX, bw.targetY); ctx.stroke();
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 8 * bw.life + 2;
+          ctx.beginPath(); ctx.moveTo(bw.startX, bw.startY); ctx.lineTo(bw.targetX, bw.targetY); ctx.stroke();
           ctx.restore();
         }
 
         for (let i = shockwaves.length - 1; i >= 0; i--) {
           const sw = shockwaves[i];
-          sw.r += (sw.maxR - sw.r) * dt * 7.2;
-          sw.life -= dt * 2.1;
+          sw.r += (sw.maxR - sw.r) * dt * 7.2; sw.life -= dt * 2.1;
           if (sw.life <= 0) { shockwaves.splice(i, 1); continue; }
           ctx.save(); ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
           ctx.strokeStyle = sw.color; ctx.globalAlpha = sw.life * 0.85; ctx.lineWidth = 3.5 * sw.life + 0.6; ctx.stroke(); ctx.restore();
@@ -1485,16 +1764,14 @@
         }
         for (let i = sparks.length - 1; i >= 0; i--) {
           const sp = sparks[i];
-          sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vx *= 0.95; sp.vy *= 0.95;
-          sp.life -= sp.decay * dt;
+          sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vx *= 0.95; sp.vy *= 0.95; sp.life -= sp.decay * dt;
           if (sp.life <= 0) { sparks.splice(i, 1); continue; }
           ctx.fillStyle = sp.hue === "blue" ? `rgba(125,211,252,${sp.life})` : `rgba(251,191,36,${sp.life})`;
           ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2); ctx.fill();
         }
         for (let i = shards.length - 1; i >= 0; i--) {
           const sh = shards[i];
-          sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 320 * dt;
-          sh.rot += sh.vrot * dt; sh.life -= sh.decay * dt;
+          sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 320 * dt; sh.rot += sh.vrot * dt; sh.life -= sh.decay * dt;
           if (sh.life <= 0) { shards.splice(i, 1); continue; }
           ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot);
           ctx.globalAlpha = sh.life; ctx.fillStyle = sh.color;
