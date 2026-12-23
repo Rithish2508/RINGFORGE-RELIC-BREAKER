@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RUNE LORD THUNDER RINGS</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #000000; color: #f8fafc; overflow: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex; justify-content: center; align-items: center;
+    }
+    #app-shell {
+      position: relative; width: 100%; max-width: 480px; height: 100%;
+      background: #000000; display: flex; flex-direction: column;
+      border-left: 1px solid rgba(56, 189, 248, 0.14);
+      border-right: 1px solid rgba(56, 189, 248, 0.14);
+    }
+    #hud {
+      display: none; align-items: center; justify-content: space-between;
+      padding: 10px 12px; gap: 6px; z-index: 15;
+      background: linear-gradient(to bottom, rgba(2, 6, 23, 0.96), rgba(2, 6, 23, 0.55));
+    }
+    #hud.visible { display: flex; }
+    .hud-group { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+    .pill {
+      padding: 5px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #e2e8f0; white-space: nowrap;
+    }
+    .pill.gold { border-color: rgba(251, 191, 36, 0.6); color: #fde68a; }
+    .pill.arc { border-color: rgba(56, 189, 248, 0.7); color: #7dd3fc; }
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid rgba(125, 211, 252, 0.4); background: rgba(15, 23, 42, 0.9);
+      color: #e0f2fe; font-size: 13px; cursor: pointer;
+    }
+    #stage-wrap { position: relative; flex: 1; width: 100%; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    #launch-overlay {
+      position: absolute; inset: 0; z-index: 30;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at center, rgba(16, 44, 86, 0.45), #000000 75%);
+      cursor: pointer;
+    }
+    #launch-overlay.hidden { display: none; }
+    .title-main {
+      font-size: clamp(24px, 7vw, 36px); font-weight: 950; letter-spacing: 0.14em;
+      text-align: center; padding: 0 14px;
+      background: linear-gradient(135deg, #fffbeb, #fbbf24 45%, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .launch-pill {
+      margin-top: 26px; padding: 14px 34px; border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.75); background: rgba(8, 18, 34, 0.9);
+      color: #e0f2fe; font-size: 14px; font-weight: 800; letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    #title-splash {
+      position: absolute; inset: 0; z-index: 20; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      padding-top: 14%; opacity: 0; transition: opacity 0.3s ease;
+    }
+    #title-splash.visible { opacity: 1; }
+    .splash-word {
+      font-size: clamp(22px, 6.5vw, 34px); font-weight: 950; letter-spacing: 0.14em;
+      text-align: center; padding: 0 12px;
+      background: linear-gradient(180deg, #ffffff, #fde047 55%, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    #status-badge {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 16; padding: 4px 12px; border-radius: 999px; font-size: 11px;
+      font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+      color: #fef08a; background: rgba(14, 116, 144, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.7); opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease; white-space: nowrap;
+    }
+    #status-badge.visible { opacity: 1; }
+
+    #deck {
+      display: none; flex-direction: column; gap: 8px; padding: 10px 12px 14px;
+      background: linear-gradient(to top, #020617, rgba(2, 6, 23, 0.85));
+      border-top: 1px solid rgba(56, 189, 248, 0.22); z-index: 15;
+    }
+    #deck.visible { display: flex; }
+    .deck-row { display: flex; gap: 8px; }
+    .action-btn {
+      flex: 1; padding: 13px 10px; border-radius: 14px; border: 1px solid rgba(125, 211, 252, 0.45);
+      background: rgba(15, 23, 42, 0.92); color: #e0f2fe; font-size: 12px;
+      font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+    }
+    .action-btn.primary {
+      background: linear-gradient(135deg, #fde047, #f59e0b); color: #020617; border: none;
+    }
+    .action-btn.repulsor.ready {
+      border-color: #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); color: #fef08a;
+    }
+
+    #modal {
+      position: absolute; inset: 0; z-index: 40; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(5px);
+    }
+    #modal.visible { display: flex; }
+    .modal-card {
+      width: min(86%, 320px); padding: 22px 18px; border-radius: 20px;
+      background: linear-gradient(160deg, #0f172a, #020617);
+      border: 1px solid rgba(56, 189, 248, 0.55); text-align: center;
+    }
+    .modal-title { font-size: 20px; font-weight: 950; color: #fef08a; margin-bottom: 8px; }
+    .modal-stats { font-size: 13px; color: #cbd5e1; line-height: 1.7; margin-bottom: 16px; white-space: pre-line; }
+    .modal-btn {
+      width: 100%; padding: 12px; border-radius: 999px; border: none;
+      font-size: 13px; font-weight: 850; letter-spacing: 0.12em; text-transform: uppercase;
+      background: linear-gradient(135deg, #fef08a, #f59e0b); color: #020617; cursor: pointer;
+    }
+    .modal-btn.secondary {
+      margin-top: 8px; background: rgba(30, 41, 59, 0.92); color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    #blackout {
+      position: absolute; inset: 0; z-index: 50; background: #000000;
+      opacity: 0; pointer-events: none; transition: opacity 0.8s ease;
+    }
+    #blackout.active { opacity: 1; pointer-events: auto; }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div id="hud">
+      <div class="hud-group">
+        <div class="pill gold" id="hud-lvl">LVL 1/100</div>
+        <div class="pill" id="hud-score">0</div>
+        <div class="pill" id="hud-ammo">SHOTS 6</div>
+        <div class="pill arc" id="hud-rep">⚡ 0%</div>
+      </div>
+      <div class="hud-group">
+        <button class="icon-btn" id="btn-sound" type="button" title="Sound">🔊</button>
+        <button class="icon-btn" id="btn-level-select" type="button" title="Jump Level">☰</button>
+        <button class="icon-btn" id="btn-retry" type="button" title="Retry Level">↻</button>
+      </div>
+    </div>
+
+    <div id="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div id="status-badge"></div>
+      <div id="title-splash"><div class="splash-word">RUNE LORD THUNDER RINGS</div></div>
+      <div id="launch-overlay">
+        <div class="title-main">RUNE LORD THUNDER RINGS</div>
+        <div class="launch-pill">Tap to Play</div>
+      </div>
+      <div id="blackout"></div>
+    </div>
+
+    <div id="deck">
+      <div class="deck-row">
+        <button class="action-btn primary" id="btn-fire" type="button">Fire Lock</button>
+        <button class="action-btn repulsor" id="btn-repulsor" type="button">Hold Repulsor Blast</button>
+      </div>
+    </div>
+
+    <div id="modal">
+      <div class="modal-card">
+        <div class="modal-title" id="modal-title">LEVEL CLEARED</div>
+        <div class="modal-stats" id="modal-stats"></div>
+        <button class="modal-btn" id="modal-primary" type="button">Next Level</button>
+        <button class="modal-btn secondary" id="modal-secondary" type="button" style="display:none;">Retry Level</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const MAX_LEVEL = 100;
+      const CLIMAX_DURATION_SEC = 5.0;
+      const STORAGE_KEY = "rune_lord_thunder_rings_save_v1";
+
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      const hud = document.getElementById("hud");
+      const deck = document.getElementById("deck");
+      const launchOverlay = document.getElementById("launch-overlay");
+      const titleSplash = document.getElementById("title-splash");
+      const statusBadge = document.getElementById("status-badge");
+      const blackout = document.getElementById("blackout");
+
+      const hudLvl = document.getElementById("hud-lvl");
+      const hudScore = document.getElementById("hud-score");
+      const hudAmmo = document.getElementById("hud-ammo");
+      const hudRep = document.getElementById("hud-rep");
+
+      const btnSound = document.getElementById("btn-sound");
+      const btnLevelSelect = document.getElementById("btn-level-select");
+      const btnRetry = document.getElementById("btn-retry");
+      const btnFire = document.getElementById("btn-fire");
+      const btnRepulsor = document.getElementById("btn-repulsor");
+
+      const modal = document.getElementById("modal");
+      const modalTitle = document.getElementById("modal-title");
+      const modalStats = document.getElementById("modal-stats");
+      const modalPrimary = document.getElementById("modal-primary");
+      const modalSecondary = document.getElementById("modal-secondary");
+
+      let save = { maxUnlocked: 1, bestScore: 0 };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          save.maxUnlocked = Math.min(MAX_LEVEL, Math.max(1, Number(p.maxUnlocked) || 1));
+          save.bestScore = Math.max(0, Number(p.bestScore) || 0);
+        }
+      } catch (_) {}
+      function persistSave() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (_) {}
+      }
+
+      let W = 400, H = 640, cx = 200, cy = 300, R = 110;
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = document.getElementById("stage-wrap").getBoundingClientRect();
+        W = Math.max(260, rect.width);
+        H = Math.max(400, rect.height);
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cx = W * 0.5;
+        cy = H * 0.45;
+        R = Math.min(W * 0.31, H * 0.21);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // Web Audio (original procedural synthesis)
+      let audioCtx = null, masterGain = null, soundOn = true;
+      let holdOsc = null, holdGain = null, holdFilter = null;
+
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.85;
+            masterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        } catch (_) {}
+      }
+
+      function playLatchSound(freq = 220) {
+        if (!soundOn || !audioCtx || !masterGain) return;
+        const t = audioCtx.currentTime;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(freq, t);
+        o.frequency.exponentialRampToValueAtTime(55, t + 0.16);
+        g.gain.setValueAtTime(0.32, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        o.connect(g); g.connect(masterGain);
+        o.start(t); o.stop(t + 0.19);
+      }
+
+      function startRepulsorIntake() {
+        if (!soundOn || !audioCtx || !masterGain || holdOsc) return;
+        const t = audioCtx.currentTime;
+        holdOsc = audioCtx.createOscillator();
+        holdFilter = audioCtx.createBiquadFilter();
+        holdGain = audioCtx.createGain();
+        holdOsc.type = "sawtooth";
+        holdOsc.frequency.setValueAtTime(140, t);
+        holdOsc.frequency.exponentialRampToValueAtTime(760, t + 1.1);
+        holdFilter.type = "bandpass";
+        holdFilter.frequency.setValueAtTime(320, t);
+        holdFilter.frequency.exponentialRampToValueAtTime(2400, t + 1.1);
+        holdFilter.Q.value = 4.5;
+        holdGain.gain.setValueAtTime(0.01, t);
+        holdGain.gain.linearRampToValueAtTime(0.28, t + 0.12);
+        holdOsc.connect(holdFilter); holdFilter.connect(holdGain); holdGain.connect(masterGain);
+        holdOsc.start(t);
+      }
+
+      function stopRepulsorIntake() {
+        if (!holdOsc) return;
+        try {
+          const t = audioCtx.currentTime;
+          holdGain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+          holdOsc.stop(t + 0.09);
+        } catch (_) {}
+        holdOsc = null; holdGain = null; holdFilter = null;
+      }
+
+      function playThunderBlast() {
+        if (!soundOn || !audioCtx || !masterGain) return;
+        const t = audioCtx.currentTime;
+        const sub = audioCtx.createOscillator();
+        const sg = audioCtx.createGain();
+        sub.type = "sine";
+        sub.frequency.setValueAtTime(115, t);
+        sub.frequency.exponentialRampToValueAtTime(22, t + 1.4);
+        sg.gain.setValueAtTime(0.65, t);
+        sg.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
+        sub.connect(sg); sg.connect(masterGain);
+        sub.start(t); sub.stop(t + 1.55);
+
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2.2, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.7));
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(1400, t);
+        lp.frequency.exponentialRampToValueAtTime(120, t + 2.1);
+        const ng = audioCtx.createGain();
+        ng.gain.setValueAtTime(0.55, t);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + 2.15);
+        src.connect(lp); lp.connect(ng); ng.connect(masterGain);
+        src.start(t); src.stop(t + 2.2);
+      }
+
+      // Game State
+      let mode = "idle"; // idle | intro_rune | intro_title | play | climax_aim | climax_reveal | ended
+      let introTimer = 0;
+      let level = 1, score = 0, ammo = 6, repulsor = 0;
+      let holdingRepulsor = false, holdCharge = 0;
+      let ringAngle = 0, innerAngle = 0, ringSpeed = 1.4, ringDir = 1;
+      let gates = [], shot = null;
+      let climaxTimer = 0, flash = 0, shake = 0;
+      let modalAction = null;
+
+      function notify(msg) {
+        statusBadge.textContent = msg;
+        statusBadge.classList.add("visible");
+        setTimeout(() => statusBadge.classList.remove("visible"), 1400);
+      }
+
+      function syncHud() {
+        hudLvl.textContent = `LVL ${level}/${MAX_LEVEL}`;
+        hudScore.textContent = `${score}`;
+        hudAmmo.textContent = `SHOTS ${ammo}`;
+        hudRep.textContent = `⚡ ${Math.round(repulsor)}%`;
+        btnRepulsor.classList.toggle("ready", repulsor >= 100);
+      }
+
+      function setupLevel(lvl) {
+        level = Math.min(MAX_LEVEL, Math.max(1, lvl));
+        shot = null;
+        holdingRepulsor = false;
+        holdCharge = 0;
+        stopRepulsorIntake();
+        blackout.classList.remove("active");
+        modal.classList.remove("visible");
+
+        const isFinal = level === MAX_LEVEL;
+        const gateCount = isFinal ? 4 : Math.min(2 + Math.floor(level / 12), 6);
+        ammo = isFinal ? 8 : gateCount + 2;
+        ringDir = level % 2 === 0 ? -1 : 1;
+        ringSpeed = isFinal ? 2.45 : Math.min(1.15 + level * 0.015, 2.35);
+
+        gates = [];
+        for (let i = 0; i < gateCount; i++) {
+          gates.push({
+            angle: (i / gateCount) * Math.PI * 2,
+            width: isFinal ? 0.42 : Math.max(0.36, 0.66 - level * 0.0025),
+            locked: false,
+            decoy: isFinal && i === gateCount - 1,
+            layer: isFinal && i % 2 === 1 ? 1 : 0
+          });
+        }
+        mode = "play";
+        hud.classList.add("visible");
+        deck.classList.add("visible");
+        syncHud();
+        notify(isFinal ? "FINAL RING — 40/60 CLIMAX" : `LEVEL ${level}`);
+      }
+
+      function openModal(title, stats, primaryLabel, onPrimary, secondaryLabel, onSecondary) {
+        modalTitle.textContent = title;
+        modalStats.textContent = stats;
+        modalPrimary.textContent = primaryLabel;
+        modalAction = onPrimary;
+        if (secondaryLabel && onSecondary) {
+          modalSecondary.textContent = secondaryLabel;
+          modalSecondary.style.display = "block";
+          modalSecondary.onclick = () => { modal.classList.remove("visible"); onSecondary(); };
+        } else {
+          modalSecondary.style.display = "none";
+        }
+        modal.classList.add("visible");
+      }
+
+      modalPrimary.onclick = () => {
+        modal.classList.remove("visible");
+        if (modalAction) modalAction();
+      };
+
+      function fireLock() {
+        if (mode !== "play" && mode !== "climax_aim") return;
+        if (shot) return;
+        if (ammo <= 0) {
+          openModal(
+            "OUT OF SHOTS",
+            `Level ${level} shots finished.\nRetry this level only.`,
+            "Retry Level",
+            () => setupLevel(level)
+          );
+          return;
+        }
+        ensureAudio();
+        ammo -= 1;
+        shot = { y: H * 0.86, speed: H * 1.45 };
+        playLatchSound(340);
+        syncHud();
+      }
+
+      function norm(a) {
+        let r = a % (Math.PI * 2);
+        return r < 0 ? r + Math.PI * 2 : r;
+      }
+      function diff(a, b) {
+        const d = Math.abs(norm(a) - norm(b));
+        return d > Math.PI ? Math.PI * 2 - d : d;
+      }
+
+      function checkShotImpact() {
+        if (mode === "climax_aim") {
+          repulsor = 0;
+          mode = "climax_reveal";
+          climaxTimer = CLIMAX_DURATION_SEC;
+          flash = 0.85;
+          shake = 18;
+          playThunderBlast();
+          syncHud();
+          return;
+        }
+
+        const target = Math.PI * 0.5;
+        let hitGate = null;
+        for (const g of gates) {
+          if (g.locked) continue;
+          const rot = g.layer === 1 ? innerAngle : ringAngle;
+          if (diff(g.angle + rot, target) <= g.width * 0.58) {
+            hitGate = g;
+            break;
+          }
+        }
+
+        if (hitGate && !hitGate.decoy) {
+          hitGate.locked = true;
+          score += 100 * level;
+          repulsor = Math.min(100, repulsor + 34);
+          playLatchSound(520);
+          shake = 6;
+          syncHud();
+
+          const remaining = gates.filter(g => !g.locked && !g.decoy).length;
+          if (remaining === 0) {
+            if (level === MAX_LEVEL) {
+              mode = "climax_aim";
+              repulsor = 100;
+              syncHud();
+              notify("RINGS BROKEN — HOLD REPULSOR & FIRE R");
+            } else {
+              save.bestScore = Math.max(save.bestScore, score);
+              save.maxUnlocked = Math.min(MAX_LEVEL, Math.max(save.maxUnlocked, level + 1));
+              persistSave();
+              openModal(
+                `LEVEL ${level} CLEARED`,
+                `Score: ${score} • Best: ${save.bestScore}`,
+                "Next Level",
+                () => setupLevel(level + 1)
+              );
+            }
+          }
+        } else {
+          shake = 10;
+          playLatchSound(110);
+          if (ammo <= 0) {
+            openModal(
+              "OUT OF SHOTS",
+              `Missed on last shot at Level ${level}.\nRetry this level only.`,
+              "Retry Level",
+              () => setupLevel(level)
+            );
+          }
+        }
+      }
+
+      // Repulsor hold-to-consume -> release blast
+      function beginHold() {
+        if (mode !== "play" && mode !== "climax_aim") return;
+        if (repulsor < 100 && mode !== "climax_aim") {
+          notify("NEED 100% REPULSOR");
+          return;
+        }
+        ensureAudio();
+        holdingRepulsor = true;
+        holdCharge = 0;
+        startRepulsorIntake();
+      }
+      function endHold() {
+        if (!holdingRepulsor) return;
+        holdingRepulsor = false;
+        stopRepulsorIntake();
+        if (holdCharge >= 0.45) {
+          repulsor = 0;
+          flash = 0.65;
+          shake = 15;
+          playThunderBlast();
+          if (mode === "climax_aim" || level === MAX_LEVEL) {
+            mode = "climax_reveal";
+            climaxTimer = CLIMAX_DURATION_SEC;
+          } else {
+            for (const g of gates) if (!g.decoy) g.locked = true;
+            score += 250;
+            const remaining = gates.filter(g => !g.locked && !g.decoy).length;
+            if (remaining === 0) {
+              save.maxUnlocked = Math.min(MAX_LEVEL, Math.max(save.maxUnlocked, level + 1));
+              persistSave();
+              openModal("REPULSOR BREACH", `Level ${level} cleared!`, "Next Level", () => setupLevel(level + 1));
+            }
+          }
+          syncHud();
+        }
+        holdCharge = 0;
+      }
+
+      btnFire.addEventListener("pointerdown", (e) => { e.stopPropagation(); fireLock(); });
+      btnRepulsor.addEventListener("pointerdown", (e) => { e.stopPropagation(); beginHold(); });
+      window.addEventListener("pointerup", endHold);
+      window.addEventListener("pointercancel", endHold);
+
+      btnSound.onclick = () => {
+        soundOn = !soundOn;
+        btnSound.textContent = soundOn ? "🔊" : "🔇";
+        if (!soundOn) stopRepulsorIntake();
+      };
+      btnRetry.onclick = () => {
+        if (mode === "play" || mode === "climax_aim") setupLevel(level);
+      };
+      btnLevelSelect.onclick = () => {
+        const target = prompt(`Enter unlocked level (1-${save.maxUnlocked}):`, String(level));
+        const n = Number(target);
+        if (n >= 1 && n <= save.maxUnlocked) setupLevel(n);
+      };
+
+      launchOverlay.addEventListener("pointerdown", () => {
+        ensureAudio();
+        launchOverlay.classList.add("hidden");
+        mode = "intro_rune";
+        introTimer = 0;
+        playLatchSound(280);
+      });
+
+      // Vector Art Helpers
+      function drawTriquetra(alpha) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.4;
+        for (let k = 0; k < 2; k++) {
+          const scale = k === 0 ? 1.0 : 0.9;
+          for (let i = 0; i < 3; i++) {
+            ctx.save();
+            ctx.rotate((i * Math.PI * 2) / 3 + ringAngle * 0.25);
+            ctx.beginPath();
+            ctx.ellipse(0, -R * 0.34 * scale, R * 0.36 * scale, R * 0.58 * scale, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, R * 0.38, 0, Math.PI * 2);
+        ctx.strokeStyle = "#fde047";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawRuneR(alpha, scale = 1) {
+        const s = R * 0.24 * scale;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = Math.max(4, s * 0.22);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.4, s * 0.85);
+        ctx.lineTo(-s * 0.4, -s * 0.85);
+        ctx.lineTo(s * 0.48, -s * 0.85);
+        ctx.lineTo(s * 0.52, -s * 0.1);
+        ctx.lineTo(-s * 0.4, -s * 0.1);
+        ctx.lineTo(s * 0.55, s * 0.85);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawMjolnirPortrait(progress) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.globalAlpha = Math.min(1, progress * 1.4);
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 32;
+        // Handle
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(-8, -10, 16, 86);
+        // Hammer head
+        const g = ctx.createLinearGradient(-62, -62, 62, -6);
+        g.addColorStop(0, "#e2e8f0");
+        g.addColorStop(0.5, "#38bdf8");
+        g.addColorStop(1, "#fbbf24");
+        ctx.fillStyle = g;
+        ctx.fillRect(-60, -60, 120, 52);
+        // Rune engraving
+        ctx.strokeStyle = "#020617";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(-42, -46, 84, 24);
+        ctx.restore();
+      }
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        if (shake > 0) {
+          ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+          shake = Math.max(0, shake - dt * 38);
+        }
+
+        if (mode === "intro_rune") {
+          introTimer += dt;
+          drawRuneR(Math.min(1, introTimer * 1.4), 1.15);
+          if (introTimer >= 1.35) {
+            mode = "intro_title";
+            introTimer = 0;
+            titleSplash.classList.add("visible");
+            playThunderBlast();
+            flash = 0.5;
+          }
+        } else if (mode === "intro_title") {
+          introTimer += dt;
+          drawTriquetra(0.55);
+          if (introTimer >= 1.65) {
+            titleSplash.classList.remove("visible");
+            setupLevel(save.maxUnlocked);
+          }
+        } else if (mode === "play" || mode === "climax_aim") {
+          if (holdingRepulsor) holdCharge = Math.min(1, holdCharge + dt * 1.2);
+          ringAngle += ringSpeed * ringDir * dt;
+          innerAngle -= ringSpeed * 0.84 * ringDir * dt;
+
+          drawTriquetra(0.45);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+          if (level === MAX_LEVEL) {
+            ctx.beginPath(); ctx.arc(0, 0, R * 0.72, 0, Math.PI * 2); ctx.stroke();
+          }
+
+          for (const g of gates) {
+            const rad = g.layer === 1 ? R * 0.72 : R;
+            const rot = g.layer === 1 ? innerAngle : ringAngle;
+            ctx.beginPath();
+            ctx.arc(0, 0, rad, g.angle + rot - g.width * 0.5, g.angle + rot + g.width * 0.5);
+            ctx.strokeStyle = g.locked ? "#38bdf8" : (g.decoy ? "#ef4444" : "#fbbf24");
+            ctx.lineWidth = 10;
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          drawRuneR(mode === "climax_aim" ? 1 : 0.75, 0.85);
+
+          if (shot) {
+            shot.y -= shot.speed * dt;
+            ctx.fillStyle = "#fef08a";
+            ctx.beginPath(); ctx.arc(cx, shot.y, 8, 0, Math.PI * 2); ctx.fill();
+            if (shot.y <= cy + R) {
+              shot = null;
+              checkShotImpact();
+            }
+          }
+        } else if (mode === "climax_reveal") {
+          climaxTimer -= dt;
+          const progress = 1 - Math.max(0, climaxTimer) / CLIMAX_DURATION_SEC;
+          drawTriquetra(0.35);
+          drawMjolnirPortrait(progress);
+
+          ctx.fillStyle = "#bae6fd";
+          ctx.font = "800 13px system-ui";
+          ctx.textAlign = "center";
+          ctx.fillText(`THUNDER FINALE: ${Math.max(0, climaxTimer).toFixed(1)}s`, cx, H - 24);
+
+          if (climaxTimer <= 0) {
+            mode = "ended";
+            deck.classList.remove("visible");
+            blackout.classList.add("active");
+            setTimeout(() => {
+              openModal(
+                "GAME COMPLETED",
+                `RUNE LORD THUNDER RINGS\nEND OF RUN • Score: ${score}`,
+                "Replay Run",
+                () => {
+                  blackout.classList.remove("active");
+                  score = 0; repulsor = 0;
+                  setupLevel(1);
+                }
+              );
+            }, 700);
+          }
+        } else {
+          drawTriquetra(0.4);
+          drawRuneR(0.85, 0.9);
+        }
+
+        ctx.restore();
+
+        if (flash > 0) {
+          ctx.fillStyle = `rgba(186, 230, 253, ${flash})`;
+          ctx.fillRect(0, 0, W, H);
+          flash = Math.max(0, flash - dt * 2.2);
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
