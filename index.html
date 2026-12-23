@@ -11,123 +11,175 @@
       background: #000000; color: #f8fafc; overflow: hidden;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex; justify-content: center; align-items: center;
+      touch-action: manipulation;
     }
     #app-shell {
       position: relative; width: 100%; max-width: 480px; height: 100%;
-      background: #000000; display: flex; flex-direction: column;
-      border-left: 1px solid rgba(56, 189, 248, 0.14);
-      border-right: 1px solid rgba(56, 189, 248, 0.14);
+      background: radial-gradient(circle at 50% 42%, rgba(14, 42, 82, 0.34), #000000 72%);
+      display: flex; flex-direction: column;
+      border-left: 1px solid rgba(56, 189, 248, 0.16);
+      border-right: 1px solid rgba(56, 189, 248, 0.16);
+      overflow: hidden;
     }
     #hud {
-      display: none; align-items: center; justify-content: space-between;
-      padding: 10px 12px; gap: 6px; z-index: 15;
-      background: linear-gradient(to bottom, rgba(2, 6, 23, 0.96), rgba(2, 6, 23, 0.55));
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px 6px; gap: 6px; z-index: 15;
+      background: linear-gradient(to bottom, rgba(2, 6, 23, 0.96), rgba(2, 6, 23, 0.35), transparent);
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
     }
-    #hud.visible { display: flex; }
+    #hud.visible { opacity: 1; pointer-events: auto; }
     .hud-group { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
     .pill {
       padding: 5px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
       background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(125, 211, 252, 0.35);
-      color: #e2e8f0; white-space: nowrap;
+      color: #e2e8f0; white-space: nowrap; letter-spacing: 0.03em;
     }
     .pill.gold { border-color: rgba(251, 191, 36, 0.6); color: #fde68a; }
-    .pill.arc { border-color: rgba(56, 189, 248, 0.7); color: #7dd3fc; }
+    .pill.arc { border-color: rgba(56, 189, 248, 0.72); color: #7dd3fc; }
+    .pill.danger { border-color: rgba(248, 113, 113, 0.75); color: #fca5a5; }
     .icon-btn {
-      width: 30px; height: 30px; border-radius: 50%;
-      border: 1px solid rgba(125, 211, 252, 0.4); background: rgba(15, 23, 42, 0.9);
-      color: #e0f2fe; font-size: 13px; cursor: pointer;
+      width: 31px; height: 31px; border-radius: 50%;
+      border: 1px solid rgba(125, 211, 252, 0.42); background: rgba(15, 23, 42, 0.9);
+      color: #e0f2fe; font-size: 13px; display: flex; align-items: center;
+      justify-content: center; cursor: pointer;
     }
+    .icon-btn:active { transform: scale(0.92); }
+
+    #rep-bar-wrap {
+      padding: 0 12px 6px; z-index: 15;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    #rep-bar-wrap.visible { opacity: 1; }
+    .rep-track {
+      height: 5px; width: 100%; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.25);
+      overflow: hidden;
+    }
+    .rep-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #7dd3fc, #fde047);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+      transition: width 0.12s ease;
+    }
+
     #stage-wrap { position: relative; flex: 1; width: 100%; overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
     #launch-overlay {
       position: absolute; inset: 0; z-index: 30;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: radial-gradient(circle at center, rgba(16, 44, 86, 0.45), #000000 75%);
-      cursor: pointer;
+      background: radial-gradient(circle at center, rgba(16, 44, 86, 0.5), #000000 72%);
+      cursor: pointer; padding: 20px; text-align: center;
     }
-    #launch-overlay.hidden { display: none; }
+    #launch-overlay.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
     .title-main {
-      font-size: clamp(24px, 7vw, 36px); font-weight: 950; letter-spacing: 0.14em;
-      text-align: center; padding: 0 14px;
-      background: linear-gradient(135deg, #fffbeb, #fbbf24 45%, #38bdf8);
+      font-size: clamp(24px, 7.2vw, 38px); font-weight: 950; letter-spacing: 0.15em;
+      background: linear-gradient(135deg, #ffffff, #fde68a 42%, #f59e0b 68%, #38bdf8);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.4));
+    }
+    .title-sub {
+      margin-top: 8px; font-size: 11px; letter-spacing: 0.3em;
+      text-transform: uppercase; color: #7dd3fc; opacity: 0.9;
     }
     .launch-pill {
-      margin-top: 26px; padding: 14px 34px; border-radius: 999px;
-      border: 1px solid rgba(125, 211, 252, 0.75); background: rgba(8, 18, 34, 0.9);
-      color: #e0f2fe; font-size: 14px; font-weight: 800; letter-spacing: 0.18em;
+      margin-top: 32px; padding: 15px 38px; border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.78); background: rgba(8, 18, 34, 0.92);
+      color: #e0f2fe; font-size: 14px; font-weight: 850; letter-spacing: 0.2em;
       text-transform: uppercase;
+      box-shadow: 0 0 34px rgba(56, 189, 248, 0.42), inset 0 0 12px rgba(251, 191, 36, 0.2);
+      animation: pulseBtn 1.7s infinite ease-in-out;
+    }
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
     }
 
     #title-splash {
       position: absolute; inset: 0; z-index: 20; pointer-events: none;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-      padding-top: 14%; opacity: 0; transition: opacity 0.3s ease;
+      padding-top: 12%; opacity: 0; transform: scale(0.92);
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
-    #title-splash.visible { opacity: 1; }
+    #title-splash.visible { opacity: 1; transform: scale(1); }
     .splash-word {
-      font-size: clamp(22px, 6.5vw, 34px); font-weight: 950; letter-spacing: 0.14em;
-      text-align: center; padding: 0 12px;
-      background: linear-gradient(180deg, #ffffff, #fde047 55%, #38bdf8);
+      font-size: clamp(22px, 6.8vw, 36px); font-weight: 950; letter-spacing: 0.16em;
+      text-align: center; padding: 0 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #fde68a 42%, #f59e0b 75%, #38bdf8 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.7));
+    }
+    .splash-tag {
+      margin-top: 6px; font-size: 11px; letter-spacing: 0.3em;
+      text-transform: uppercase; color: #bae6fd;
     }
 
     #status-badge {
-      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-      z-index: 16; padding: 4px 12px; border-radius: 999px; font-size: 11px;
-      font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      z-index: 16; padding: 4px 14px; border-radius: 999px; font-size: 10.5px;
+      font-weight: 850; letter-spacing: 0.14em; text-transform: uppercase;
       color: #fef08a; background: rgba(14, 116, 144, 0.55);
-      border: 1px solid rgba(56, 189, 248, 0.7); opacity: 0; pointer-events: none;
+      border: 1px solid rgba(56, 189, 248, 0.72); opacity: 0; pointer-events: none;
       transition: opacity 0.2s ease; white-space: nowrap;
     }
     #status-badge.visible { opacity: 1; }
 
     #deck {
-      display: none; flex-direction: column; gap: 8px; padding: 10px 12px 14px;
-      background: linear-gradient(to top, #020617, rgba(2, 6, 23, 0.85));
-      border-top: 1px solid rgba(56, 189, 248, 0.22); z-index: 15;
+      display: flex; flex-direction: column; gap: 7px; padding: 10px 12px 14px;
+      background: linear-gradient(to top, #020617, rgba(2, 6, 23, 0.9));
+      border-top: 1px solid rgba(56, 189, 248, 0.24); z-index: 15;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
     }
-    #deck.visible { display: flex; }
+    #deck.visible { opacity: 1; pointer-events: auto; }
     .deck-row { display: flex; gap: 8px; }
     .action-btn {
-      flex: 1; padding: 13px 10px; border-radius: 14px; border: 1px solid rgba(125, 211, 252, 0.45);
-      background: rgba(15, 23, 42, 0.92); color: #e0f2fe; font-size: 12px;
-      font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+      flex: 1; padding: 13px 10px; border-radius: 14px;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: rgba(15, 23, 42, 0.92); color: #e0f2fe;
+      font-size: 12px; font-weight: 850; letter-spacing: 0.1em;
+      text-transform: uppercase; cursor: pointer;
     }
+    .action-btn:active { transform: scale(0.96); }
     .action-btn.primary {
-      background: linear-gradient(135deg, #fde047, #f59e0b); color: #020617; border: none;
+      background: linear-gradient(135deg, #fef08a, #f59e0b); color: #020617; border: none;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
     }
     .action-btn.repulsor.ready {
-      border-color: #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); color: #fef08a;
+      border-color: #38bdf8; color: #fef08a;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.55), inset 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+    .deck-hint {
+      text-align: center; font-size: 10px; letter-spacing: 0.16em;
+      text-transform: uppercase; color: rgba(186, 230, 253, 0.65);
     }
 
     #modal {
       position: absolute; inset: 0; z-index: 40; display: none;
       align-items: center; justify-content: center;
-      background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(5px);
+      background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(6px);
     }
     #modal.visible { display: flex; }
     .modal-card {
-      width: min(86%, 320px); padding: 22px 18px; border-radius: 20px;
-      background: linear-gradient(160deg, #0f172a, #020617);
-      border: 1px solid rgba(56, 189, 248, 0.55); text-align: center;
+      width: min(88%, 326px); padding: 24px 20px; border-radius: 20px;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.98), rgba(2, 6, 23, 0.99));
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 42px rgba(56, 189, 248, 0.25); text-align: center;
     }
-    .modal-title { font-size: 20px; font-weight: 950; color: #fef08a; margin-bottom: 8px; }
+    .modal-title { font-size: 20px; font-weight: 950; letter-spacing: 0.12em; color: #fef08a; margin-bottom: 8px; }
     .modal-stats { font-size: 13px; color: #cbd5e1; line-height: 1.7; margin-bottom: 16px; white-space: pre-line; }
     .modal-btn {
-      width: 100%; padding: 12px; border-radius: 999px; border: none;
-      font-size: 13px; font-weight: 850; letter-spacing: 0.12em; text-transform: uppercase;
+      width: 100%; padding: 13px; border-radius: 999px; border: none;
+      font-size: 13px; font-weight: 850; letter-spacing: 0.14em; text-transform: uppercase;
       background: linear-gradient(135deg, #fef08a, #f59e0b); color: #020617; cursor: pointer;
     }
     .modal-btn.secondary {
-      margin-top: 8px; background: rgba(30, 41, 59, 0.92); color: #e2e8f0;
+      margin-top: 9px; background: rgba(30, 41, 59, 0.92); color: #e2e8f0;
       border: 1px solid rgba(148, 163, 184, 0.35);
     }
 
     #blackout {
-      position: absolute; inset: 0; z-index: 50; background: #000000;
-      opacity: 0; pointer-events: none; transition: opacity 0.8s ease;
+      position: absolute; inset: 0; z-index: 35; background: #000000;
+      opacity: 0; pointer-events: none; transition: opacity 0.9s ease;
     }
     #blackout.active { opacity: 1; pointer-events: auto; }
   </style>
@@ -139,21 +191,30 @@
         <div class="pill gold" id="hud-lvl">LVL 1/100</div>
         <div class="pill" id="hud-score">0</div>
         <div class="pill" id="hud-ammo">SHOTS 6</div>
-        <div class="pill arc" id="hud-rep">⚡ 0%</div>
+        <div class="pill arc" id="hud-arc">⚡ 0/3</div>
       </div>
       <div class="hud-group">
-        <button class="icon-btn" id="btn-sound" type="button" title="Sound">🔊</button>
-        <button class="icon-btn" id="btn-level-select" type="button" title="Jump Level">☰</button>
+        <button class="icon-btn" id="btn-beat" type="button" title="Toggle Beat">🎵</button>
+        <button class="icon-btn" id="btn-sound" type="button" title="Toggle Sound">🔊</button>
+        <button class="icon-btn" id="btn-select" type="button" title="Jump Level">☰</button>
         <button class="icon-btn" id="btn-retry" type="button" title="Retry Level">↻</button>
       </div>
+    </div>
+
+    <div id="rep-bar-wrap">
+      <div class="rep-track"><div class="rep-fill" id="rep-fill"></div></div>
     </div>
 
     <div id="stage-wrap">
       <canvas id="scene"></canvas>
       <div id="status-badge"></div>
-      <div id="title-splash"><div class="splash-word">RUNE LORD THUNDER RINGS</div></div>
-      <div id="launch-overlay">
+      <div id="title-splash">
+        <div class="splash-word">RUNE LORD THUNDER RINGS</div>
+        <div class="splash-tag">Asgardian Lock Protocol</div>
+      </div>
+      <div id="launch-overlay" role="button" aria-label="RUNE LORD THUNDER RINGS — Tap to Play">
         <div class="title-main">RUNE LORD THUNDER RINGS</div>
+        <div class="title-sub">100 Levels • Thunder Climax</div>
         <div class="launch-pill">Tap to Play</div>
       </div>
       <div id="blackout"></div>
@@ -164,6 +225,7 @@
         <button class="action-btn primary" id="btn-fire" type="button">Fire Lock</button>
         <button class="action-btn repulsor" id="btn-repulsor" type="button">Hold Repulsor Blast</button>
       </div>
+      <div class="deck-hint" id="deck-hint">Tap stage or press Fire Lock to hit golden gates</div>
     </div>
 
     <div id="modal">
@@ -182,10 +244,15 @@
       const CLIMAX_DURATION_SEC = 5.0;
       const STORAGE_KEY = "rune_lord_thunder_rings_save_v1";
 
+      const stageWrap = document.getElementById("stage-wrap");
       const canvas = document.getElementById("scene");
       const ctx = canvas.getContext("2d");
+
       const hud = document.getElementById("hud");
+      const repBarWrap = document.getElementById("rep-bar-wrap");
+      const repFill = document.getElementById("rep-fill");
       const deck = document.getElementById("deck");
+      const deckHint = document.getElementById("deck-hint");
       const launchOverlay = document.getElementById("launch-overlay");
       const titleSplash = document.getElementById("title-splash");
       const statusBadge = document.getElementById("status-badge");
@@ -194,10 +261,11 @@
       const hudLvl = document.getElementById("hud-lvl");
       const hudScore = document.getElementById("hud-score");
       const hudAmmo = document.getElementById("hud-ammo");
-      const hudRep = document.getElementById("hud-rep");
+      const hudArc = document.getElementById("hud-arc");
 
+      const btnBeat = document.getElementById("btn-beat");
       const btnSound = document.getElementById("btn-sound");
-      const btnLevelSelect = document.getElementById("btn-level-select");
+      const btnSelect = document.getElementById("btn-select");
       const btnRetry = document.getElementById("btn-retry");
       const btnFire = document.getElementById("btn-fire");
       const btnRepulsor = document.getElementById("btn-repulsor");
@@ -208,188 +276,398 @@
       const modalPrimary = document.getElementById("modal-primary");
       const modalSecondary = document.getElementById("modal-secondary");
 
-      let save = { maxUnlocked: 1, bestScore: 0 };
+      let save = { maxUnlocked: 1, bestScore: 0, stars: 0 };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const p = JSON.parse(raw);
           save.maxUnlocked = Math.min(MAX_LEVEL, Math.max(1, Number(p.maxUnlocked) || 1));
           save.bestScore = Math.max(0, Number(p.bestScore) || 0);
+          save.stars = Math.max(0, Number(p.stars) || 0);
         }
       } catch (_) {}
       function persistSave() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (_) {}
       }
 
-      let W = 400, H = 640, cx = 200, cy = 300, R = 110;
+      let W = 400, H = 640, cx = 200, cy = 290, R = 108;
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const rect = document.getElementById("stage-wrap").getBoundingClientRect();
+        const rect = stageWrap.getBoundingClientRect();
         W = Math.max(260, rect.width);
-        H = Math.max(400, rect.height);
+        H = Math.max(360, rect.height);
         canvas.width = Math.floor(W * dpr);
         canvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         cx = W * 0.5;
         cy = H * 0.45;
-        R = Math.min(W * 0.31, H * 0.21);
+        R = Math.max(66, Math.min(W * 0.31, H * 0.22));
       }
       window.addEventListener("resize", resize);
       resize();
 
-      // Web Audio (original procedural synthesis)
-      let audioCtx = null, masterGain = null, soundOn = true;
-      let holdOsc = null, holdGain = null, holdFilter = null;
+      // ==================== WEB AUDIO ENGINE ====================
+      let audioCtx = null, masterGain = null, reverbNode = null;
+      let soundOn = true, beatOn = true, beatTimer = null, beatStep = 0;
+      let intakeNodes = null;
 
-      function ensureAudio() {
+      function buildImpulseReverb(duration = 1.75, decay = 2.6) {
+        const sr = audioCtx.sampleRate;
+        const len = Math.floor(sr * duration);
+        const buf = audioCtx.createBuffer(2, len, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = buf.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+          }
+        }
+        const conv = audioCtx.createConvolver();
+        conv.buffer = buf;
+        return conv;
+      }
+
+      function initAudio() {
         try {
           if (!audioCtx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
             audioCtx = new AC();
             masterGain = audioCtx.createGain();
-            masterGain.gain.value = 0.85;
+            masterGain.gain.value = 0.9;
+            reverbNode = buildImpulseReverb(1.6, 2.5);
+            const revGain = audioCtx.createGain();
+            revGain.gain.value = 0.26;
             masterGain.connect(audioCtx.destination);
+            masterGain.connect(reverbNode);
+            reverbNode.connect(revGain);
+            revGain.connect(masterGain);
           }
           if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
         } catch (_) {}
       }
 
-      function playLatchSound(freq = 220) {
-        if (!soundOn || !audioCtx || !masterGain) return;
-        const t = audioCtx.currentTime;
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = "triangle";
-        o.frequency.setValueAtTime(freq, t);
-        o.frequency.exponentialRampToValueAtTime(55, t + 0.16);
-        g.gain.setValueAtTime(0.32, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-        o.connect(g); g.connect(masterGain);
-        o.start(t); o.stop(t + 0.19);
+      function noiseBuffer(dur, brown = true) {
+        const sr = audioCtx.sampleRate;
+        const buf = audioCtx.createBuffer(1, Math.max(1, Math.floor(sr * dur)), sr);
+        const d = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < d.length; i++) {
+          const w = Math.random() * 2 - 1;
+          if (brown) {
+            d[i] = ((last + 0.038 * w) / 1.038) * 3.1;
+            last = d[i] / 3.1;
+          } else {
+            d[i] = w * 0.85;
+          }
+        }
+        return buf;
       }
 
+      function playMetalPartFit(pitch = 1, amt = 0.34) {
+        if (!soundOn || !audioCtx || !masterGain) return;
+        try {
+          const now = audioCtx.currentTime;
+          const sub = audioCtx.createOscillator();
+          const sg = audioCtx.createGain();
+          sub.type = "sine";
+          sub.frequency.setValueAtTime(128 * pitch, now);
+          sub.frequency.exponentialRampToValueAtTime(30, now + 0.18);
+          sg.gain.setValueAtTime(amt, now);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          sub.connect(sg); sg.connect(masterGain);
+          sub.start(now); sub.stop(now + 0.24);
+
+          [490, 865, 1340].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const bp = audioCtx.createBiquadFilter();
+            const g = audioCtx.createGain();
+            osc.type = i === 0 ? "triangle" : "sawtooth";
+            osc.frequency.setValueAtTime(freq * pitch, now);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.72 * pitch, now + 0.11);
+            bp.type = "bandpass"; bp.frequency.value = freq * 1.15; bp.Q.value = 7;
+            g.gain.setValueAtTime(amt * (0.28 / (i + 1)), now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.connect(bp); bp.connect(g); g.connect(masterGain);
+            osc.start(now); osc.stop(now + 0.13);
+          });
+
+          const n = audioCtx.createBufferSource();
+          n.buffer = noiseBuffer(0.05, false);
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = "bandpass"; hp.frequency.value = 2400;
+          const ng = audioCtx.createGain();
+          ng.gain.setValueAtTime(amt * 0.42, now);
+          ng.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          n.connect(hp); hp.connect(ng); ng.connect(masterGain);
+          n.start(now); n.stop(now + 0.055);
+        } catch (_) {}
+      }
+
+      function playMegaThunderBlast() {
+        if (!soundOn || !audioCtx || !masterGain) return;
+        try {
+          const now = audioCtx.currentTime;
+          const sub = audioCtx.createOscillator();
+          const sg = audioCtx.createGain();
+          sub.type = "sine";
+          sub.frequency.setValueAtTime(112, now);
+          sub.frequency.exponentialRampToValueAtTime(20, now + 1.5);
+          sg.gain.setValueAtTime(0.76, now);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+          sub.connect(sg); sg.connect(masterGain);
+          sub.start(now); sub.stop(now + 1.65);
+
+          const roarBuf = noiseBuffer(3.2, true);
+          const crackBuf = noiseBuffer(0.32, false);
+          [0, 0.4, 0.9, 1.5].forEach((delay, idx) => {
+            const t = now + delay;
+            const scale = idx === 0 ? 1 : Math.pow(0.56, idx);
+            const n = audioCtx.createBufferSource();
+            n.buffer = roarBuf;
+            const lp = audioCtx.createBiquadFilter();
+            lp.type = "lowpass";
+            lp.frequency.setValueAtTime(idx === 0 ? 820 : 480, t);
+            lp.frequency.exponentialRampToValueAtTime(60, t + 1.38);
+            const ng = audioCtx.createGain();
+            ng.gain.setValueAtTime(0.001, t);
+            ng.gain.linearRampToValueAtTime(0.72 * scale, t + 0.03);
+            ng.gain.exponentialRampToValueAtTime(0.001, t + 1.45);
+            n.connect(lp); lp.connect(ng); ng.connect(masterGain);
+            n.start(t); n.stop(t + 1.48);
+
+            if (idx === 0) {
+              const c = audioCtx.createBufferSource();
+              c.buffer = crackBuf;
+              const hp = audioCtx.createBiquadFilter();
+              hp.type = "highpass"; hp.frequency.value = 1100;
+              const cg = audioCtx.createGain();
+              cg.gain.setValueAtTime(0.54, t);
+              cg.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+              c.connect(hp); hp.connect(cg); cg.connect(masterGain);
+              c.start(t); c.stop(t + 0.28);
+            }
+          });
+        } catch (_) {}
+      }
+
+      function playArcSound() {
+        if (!soundOn || !audioCtx || !masterGain) return;
+        try {
+          const now = audioCtx.currentTime;
+          const n = audioCtx.createBufferSource();
+          n.buffer = noiseBuffer(0.32, false);
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(2400, now);
+          bp.frequency.exponentialRampToValueAtTime(520, now + 0.3);
+          bp.Q.value = 2.6;
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.4, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          n.connect(bp); bp.connect(g); g.connect(masterGain);
+          n.start(now); n.stop(now + 0.34);
+        } catch (_) {}
+      }
+
+      // Mechanical Repulsor engagement + vacuum/capacitor energy intake (no motor hum)
       function startRepulsorIntake() {
-        if (!soundOn || !audioCtx || !masterGain || holdOsc) return;
-        const t = audioCtx.currentTime;
-        holdOsc = audioCtx.createOscillator();
-        holdFilter = audioCtx.createBiquadFilter();
-        holdGain = audioCtx.createGain();
-        holdOsc.type = "sawtooth";
-        holdOsc.frequency.setValueAtTime(140, t);
-        holdOsc.frequency.exponentialRampToValueAtTime(760, t + 1.1);
-        holdFilter.type = "bandpass";
-        holdFilter.frequency.setValueAtTime(320, t);
-        holdFilter.frequency.exponentialRampToValueAtTime(2400, t + 1.1);
-        holdFilter.Q.value = 4.5;
-        holdGain.gain.setValueAtTime(0.01, t);
-        holdGain.gain.linearRampToValueAtTime(0.28, t + 0.12);
-        holdOsc.connect(holdFilter); holdFilter.connect(holdGain); holdGain.connect(masterGain);
-        holdOsc.start(t);
+        if (!soundOn || !audioCtx || !masterGain || intakeNodes) return;
+        try {
+          const now = audioCtx.currentTime;
+          // Anvil lock-in transient
+          playMetalPartFit(0.75, 0.42);
+
+          // Sweeping plasma intake noise
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = noiseBuffer(2.2, false);
+          noise.loop = true;
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(280, now);
+          bp.frequency.exponentialRampToValueAtTime(3400, now + 1.15);
+          bp.Q.value = 5.5;
+          const ng = audioCtx.createGain();
+          ng.gain.setValueAtTime(0.001, now);
+          ng.gain.linearRampToValueAtTime(0.24, now + 0.08);
+          noise.connect(bp); bp.connect(ng); ng.connect(masterGain);
+          noise.start(now);
+
+          // High-tech capacitor charge sweep
+          const osc = audioCtx.createOscillator();
+          const og = audioCtx.createGain();
+          const obp = audioCtx.createBiquadFilter();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(1420, now + 1.15);
+          obp.type = "highpass"; obp.frequency.value = 240;
+          og.gain.setValueAtTime(0.001, now);
+          og.gain.linearRampToValueAtTime(0.22, now + 0.08);
+          osc.connect(obp); obp.connect(og); og.connect(masterGain);
+          osc.start(now);
+
+          intakeNodes = { noise, ng, osc, og };
+        } catch (_) {}
       }
 
       function stopRepulsorIntake() {
-        if (!holdOsc) return;
+        if (!intakeNodes) return;
         try {
-          const t = audioCtx.currentTime;
-          holdGain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-          holdOsc.stop(t + 0.09);
+          const now = audioCtx.currentTime;
+          intakeNodes.ng.gain.cancelScheduledValues(now);
+          intakeNodes.og.gain.cancelScheduledValues(now);
+          intakeNodes.ng.gain.setValueAtTime(intakeNodes.ng.gain.value || 0.05, now);
+          intakeNodes.og.gain.setValueAtTime(intakeNodes.og.gain.value || 0.05, now);
+          intakeNodes.ng.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          intakeNodes.og.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          intakeNodes.noise.stop(now + 0.08);
+          intakeNodes.osc.stop(now + 0.08);
         } catch (_) {}
-        holdOsc = null; holdGain = null; holdFilter = null;
+        intakeNodes = null;
       }
 
-      function playThunderBlast() {
-        if (!soundOn || !audioCtx || !masterGain) return;
-        const t = audioCtx.currentTime;
-        const sub = audioCtx.createOscillator();
-        const sg = audioCtx.createGain();
-        sub.type = "sine";
-        sub.frequency.setValueAtTime(115, t);
-        sub.frequency.exponentialRampToValueAtTime(22, t + 1.4);
-        sg.gain.setValueAtTime(0.65, t);
-        sg.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
-        sub.connect(sg); sg.connect(masterGain);
-        sub.start(t); sub.stop(t + 1.55);
+      function triggerBeatStep() {
+        if (!soundOn || !beatOn || !audioCtx || !masterGain || (mode !== "play" && mode !== "climax_aim")) return;
+        const now = audioCtx.currentTime;
+        const step = beatStep % 16;
+        beatStep++;
 
-        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2.2, audioCtx.sampleRate);
-        const ch = buf.getChannelData(0);
-        for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.7));
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        const lp = audioCtx.createBiquadFilter();
-        lp.type = "lowpass";
-        lp.frequency.setValueAtTime(1400, t);
-        lp.frequency.exponentialRampToValueAtTime(120, t + 2.1);
-        const ng = audioCtx.createGain();
-        ng.gain.setValueAtTime(0.55, t);
-        ng.gain.exponentialRampToValueAtTime(0.001, t + 2.15);
-        src.connect(lp); lp.connect(ng); ng.connect(masterGain);
-        src.start(t); src.stop(t + 2.2);
+        if (step === 0 || step === 4 || step === 8 || step === 12 || step === 14) {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(118, now);
+          osc.frequency.exponentialRampToValueAtTime(34, now + 0.14);
+          g.gain.setValueAtTime(0.22, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(g); g.connect(masterGain);
+          osc.start(now); osc.stop(now + 0.17);
+        }
+        if (step % 2 === 0) {
+          const bass = [55, 55, 65.41, 49][Math.floor(step / 4) % 4];
+          const osc = audioCtx.createOscillator();
+          const lp = audioCtx.createBiquadFilter();
+          const g = audioCtx.createGain();
+          osc.type = "triangle"; osc.frequency.setValueAtTime(bass, now);
+          lp.type = "lowpass"; lp.frequency.value = 230;
+          g.gain.setValueAtTime(0.1, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(lp); lp.connect(g); g.connect(masterGain);
+          osc.start(now); osc.stop(now + 0.21);
+        }
+        if (step % 2 === 1 || step === 6) {
+          const n = audioCtx.createBufferSource();
+          n.buffer = noiseBuffer(0.04, false);
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = "highpass"; hp.frequency.value = 4800;
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(step === 6 ? 0.08 : 0.04, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          n.connect(hp); hp.connect(g); g.connect(masterGain);
+          n.start(now); n.stop(now + 0.05);
+        }
       }
 
-      // Game State
-      let mode = "idle"; // idle | intro_rune | intro_title | play | climax_aim | climax_reveal | ended
-      let introTimer = 0;
-      let level = 1, score = 0, ammo = 6, repulsor = 0;
-      let holdingRepulsor = false, holdCharge = 0;
-      let ringAngle = 0, innerAngle = 0, ringSpeed = 1.4, ringDir = 1;
-      let gates = [], shot = null;
-      let climaxTimer = 0, flash = 0, shake = 0;
-      let modalAction = null;
+      function startBeatLoop() {
+        stopBeatLoop();
+        beatTimer = setInterval(triggerBeatStep, (60 / 124 / 4) * 1000);
+      }
+      function stopBeatLoop() {
+        if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
+      }
 
-      function notify(msg) {
-        statusBadge.textContent = msg;
+      // ==================== VISUAL FX ====================
+      let spinAngle = 0, shakeTime = 0, shakeMag = 0, flashAlpha = 0;
+      let shockwaves = [], sparks = [], shards = [], bolts = [], arcBeams = [], ambient = [];
+
+      for (let i = 0; i < 40; i++) {
+        ambient.push({
+          x: Math.random() * 480, y: Math.random() * 800,
+          r: 0.9 + Math.random() * 2, vy: 14 + Math.random() * 28,
+          vx: (Math.random() - 0.5) * 14,
+          hue: Math.random() > 0.35 ? "blue" : "gold",
+          alpha: 0.2 + Math.random() * 0.5
+        });
+      }
+
+      function addShake(m, d) { shakeMag = Math.max(shakeMag, m); shakeTime = Math.max(shakeTime, d); }
+      function addShockwave(x, y, maxR, color) { shockwaves.push({ x, y, r: 8, maxR, life: 1, color }); }
+      function addSparks(x, y, count, minS, maxS, hue = "gold") {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = minS + Math.random() * (maxS - minS);
+          sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: 1.3 + Math.random() * 1.4, size: 1.6 + Math.random() * 2.6, hue });
+        }
+      }
+      function addShards(x, y, count = 24) {
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+          const sp = 140 + Math.random() * 320;
+          shards.push({
+            x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 14,
+            w: 6 + Math.random() * 10, h: 4 + Math.random() * 7,
+            life: 1, decay: 0.85 + Math.random() * 0.7,
+            color: i % 2 === 0 ? "#fbbf24" : "#38bdf8"
+          });
+        }
+      }
+      function addBolts(count = 8) {
+        bolts = [];
+        for (let b = 0; b < count; b++) {
+          const a = (b / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+          const pts = [{ x: cx, y: cy }];
+          const maxL = R * 2.6;
+          for (let s = 1; s <= 8; s++) {
+            const t = s / 8;
+            const j = (1 - t * 0.4) * 28;
+            pts.push({ x: cx + Math.cos(a) * maxL * t + (Math.random() - 0.5) * j, y: cy + Math.sin(a) * maxL * t + (Math.random() - 0.5) * j });
+          }
+          bolts.push({ pts, life: 1 });
+        }
+      }
+      function addArcBeam(a1, a2, rad) {
+        const x1 = cx + Math.cos(a1) * rad, y1 = cy + Math.sin(a1) * rad;
+        const x2 = cx + Math.cos(a2) * rad, y2 = cy + Math.sin(a2) * rad;
+        const pts = [{ x: x1, y: y1 }];
+        for (let i = 1; i < 6; i++) {
+          const t = i / 6;
+          pts.push({ x: x1 + (x2 - x1) * t + (Math.random() - 0.5) * 22, y: y1 + (y2 - y1) * t + (Math.random() - 0.5) * 22 });
+        }
+        pts.push({ x: x2, y: y2 });
+        arcBeams.push({ pts, life: 1 });
+      }
+
+      // ==================== GAME STATE ====================
+      let mode = "idle"; // idle | intro_rune | intro_parts | intro_title | play | climax_aim | climax_reveal | ended
+      let introTimer = 0, introThuds = [false, false, false, false];
+      let level = 1, score = 0, combo = 0, arcCharge = 0;
+      let ammo = 6, repulsor = 0, holdingRepulsor = false, holdCharge = 0;
+      let ringAngle = 0, innerAngle = 0, ringSpeed = 1.35, ringDir = 1, reverseTimer = 999;
+      let gates = [], shot = null, climaxTimer = 0, modalAction = null;
+
+      function showStatus(text) {
+        statusBadge.textContent = text;
         statusBadge.classList.add("visible");
-        setTimeout(() => statusBadge.classList.remove("visible"), 1400);
+        setTimeout(() => statusBadge.classList.remove("visible"), 1550);
       }
 
       function syncHud() {
         hudLvl.textContent = `LVL ${level}/${MAX_LEVEL}`;
         hudScore.textContent = `${score}`;
         hudAmmo.textContent = `SHOTS ${ammo}`;
-        hudRep.textContent = `⚡ ${Math.round(repulsor)}%`;
-        btnRepulsor.classList.toggle("ready", repulsor >= 100);
+        hudAmmo.classList.toggle("danger", ammo <= 1);
+        hudArc.textContent = arcCharge >= 3 ? "⚡ MAX" : `⚡ ${arcCharge}/3`;
+        repFill.style.width = `${Math.round(repulsor)}%`;
+        btnRepulsor.classList.toggle("ready", repulsor >= 100 || mode === "climax_aim");
       }
 
-      function setupLevel(lvl) {
-        level = Math.min(MAX_LEVEL, Math.max(1, lvl));
-        shot = null;
-        holdingRepulsor = false;
-        holdCharge = 0;
-        stopRepulsorIntake();
-        blackout.classList.remove("active");
-        modal.classList.remove("visible");
-
-        const isFinal = level === MAX_LEVEL;
-        const gateCount = isFinal ? 4 : Math.min(2 + Math.floor(level / 12), 6);
-        ammo = isFinal ? 8 : gateCount + 2;
-        ringDir = level % 2 === 0 ? -1 : 1;
-        ringSpeed = isFinal ? 2.45 : Math.min(1.15 + level * 0.015, 2.35);
-
-        gates = [];
-        for (let i = 0; i < gateCount; i++) {
-          gates.push({
-            angle: (i / gateCount) * Math.PI * 2,
-            width: isFinal ? 0.42 : Math.max(0.36, 0.66 - level * 0.0025),
-            locked: false,
-            decoy: isFinal && i === gateCount - 1,
-            layer: isFinal && i % 2 === 1 ? 1 : 0
-          });
-        }
-        mode = "play";
-        hud.classList.add("visible");
-        deck.classList.add("visible");
-        syncHud();
-        notify(isFinal ? "FINAL RING — 40/60 CLIMAX" : `LEVEL ${level}`);
-      }
-
-      function openModal(title, stats, primaryLabel, onPrimary, secondaryLabel, onSecondary) {
+      function openModal(title, stats, primaryText, onPrimary, secondaryText, onSecondary) {
         modalTitle.textContent = title;
         modalStats.textContent = stats;
-        modalPrimary.textContent = primaryLabel;
+        modalPrimary.textContent = primaryText;
         modalAction = onPrimary;
-        if (secondaryLabel && onSecondary) {
-          modalSecondary.textContent = secondaryLabel;
+        if (secondaryText && onSecondary) {
+          modalSecondary.textContent = secondaryText;
           modalSecondary.style.display = "block";
           modalSecondary.onclick = () => { modal.classList.remove("visible"); onSecondary(); };
         } else {
@@ -397,112 +675,234 @@
         }
         modal.classList.add("visible");
       }
+      modalPrimary.onclick = () => { modal.classList.remove("visible"); if (modalAction) modalAction(); };
 
-      modalPrimary.onclick = () => {
+      function setupLevel(lvl) {
+        level = Math.min(MAX_LEVEL, Math.max(1, lvl));
+        shot = null; holdingRepulsor = false; holdCharge = 0;
+        stopRepulsorIntake();
+        blackout.classList.remove("active");
         modal.classList.remove("visible");
-        if (modalAction) modalAction();
-      };
+
+        const isFinal = level === MAX_LEVEL;
+        const count = isFinal ? 5 : Math.min(3 + Math.floor((level - 1) / 14), 8);
+        const isDual = isFinal || level >= 8 && level % 2 === 0;
+        const hasReverse = isFinal || level >= 4;
+        const hasOsc = isFinal || level >= 5;
+        const hasDecoy = isFinal || level >= 3;
+        const hasHeavy = isFinal || level >= 2;
+
+        ringDir = level % 2 === 0 ? -1 : 1;
+        ringSpeed = isFinal ? 2.45 : Math.min(1.22 + (level - 1) * 0.014, 2.38);
+        reverseTimer = hasReverse ? Math.max(2.3, 4.0 - level * 0.015) : 999;
+
+        gates = [];
+        let targetHitsTotal = 0;
+        for (let i = 0; i < count; i++) {
+          const hits = (hasHeavy && i === count - 1) ? 2 : 1;
+          targetHitsTotal += hits;
+          gates.push({
+            angle: (i / count) * Math.PI * 2,
+            baseAngle: (i / count) * Math.PI * 2,
+            width: isFinal ? 0.42 : Math.max(0.34, 0.58 - level * 0.0022),
+            hitsNeeded: hits,
+            locked: false,
+            decoy: false,
+            osc: hasOsc && i % 3 === 1,
+            phase: i * 1.3,
+            layer: (isDual && i % 2 === 1) ? 1 : 0
+          });
+        }
+
+        if (hasDecoy) {
+          const decoys = isFinal ? 2 : Math.min(1 + Math.floor(level / 30), 3);
+          for (let d = 0; d < decoys; d++) {
+            gates.push({
+              angle: ((d + 0.5) / decoys) * Math.PI * 2 + 0.32,
+              baseAngle: ((d + 0.5) / decoys) * Math.PI * 2 + 0.32,
+              width: 0.34,
+              hitsNeeded: 1,
+              locked: false,
+              decoy: true,
+              osc: false,
+              phase: d,
+              layer: 0
+            });
+          }
+        }
+
+        ammo = targetHitsTotal + (isFinal ? 4 : 3);
+        mode = "play";
+        hud.classList.add("visible");
+        repBarWrap.classList.add("visible");
+        deck.classList.add("visible");
+        deckHint.textContent = isFinal ? "Level 100 Finale: Break all rings, then Repulsor Blast R" : "Tap stage or press Fire Lock to hit golden gates";
+        syncHud();
+        startBeatLoop();
+        showStatus(isFinal ? "FINAL BOSS — 40/60 CLIMAX" : `LEVEL ${level}`);
+      }
+
+      function normalizeAngle(a) {
+        let r = a % (Math.PI * 2);
+        return r < 0 ? r + Math.PI * 2 : r;
+      }
+      function angleDiff(a, b) {
+        const d = Math.abs(normalizeAngle(a) - normalizeAngle(b));
+        return d > Math.PI ? Math.PI * 2 - d : d;
+      }
+
+      function outOfShots() {
+        stopBeatLoop();
+        openModal(
+          "OUT OF SHOTS",
+          `Level ${level} shot budget finished.\nRetry this level only — progress is kept.`,
+          "Retry Level",
+          () => setupLevel(level)
+        );
+      }
 
       function fireLock() {
         if (mode !== "play" && mode !== "climax_aim") return;
         if (shot) return;
-        if (ammo <= 0) {
-          openModal(
-            "OUT OF SHOTS",
-            `Level ${level} shots finished.\nRetry this level only.`,
-            "Retry Level",
-            () => setupLevel(level)
-          );
-          return;
-        }
-        ensureAudio();
+        if (ammo <= 0) { outOfShots(); return; }
+        initAudio();
         ammo -= 1;
-        shot = { y: H * 0.86, speed: H * 1.45 };
-        playLatchSound(340);
+        shot = { y: H * 0.88, speed: Math.max(760, H * 1.35) };
+        playMetalPartFit(1.25, 0.25);
         syncHud();
       }
 
-      function norm(a) {
-        let r = a % (Math.PI * 2);
-        return r < 0 ? r + Math.PI * 2 : r;
-      }
-      function diff(a, b) {
-        const d = Math.abs(norm(a) - norm(b));
-        return d > Math.PI ? Math.PI * 2 - d : d;
-      }
-
-      function checkShotImpact() {
+      function resolveImpact() {
         if (mode === "climax_aim") {
           repulsor = 0;
-          mode = "climax_reveal";
-          climaxTimer = CLIMAX_DURATION_SEC;
-          flash = 0.85;
-          shake = 18;
-          playThunderBlast();
-          syncHud();
+          triggerClimaxReveal();
           return;
         }
-
-        const target = Math.PI * 0.5;
-        let hitGate = null;
+        const hitAngle = Math.PI * 0.5;
+        let matched = null;
         for (const g of gates) {
           if (g.locked) continue;
           const rot = g.layer === 1 ? innerAngle : ringAngle;
-          if (diff(g.angle + rot, target) <= g.width * 0.58) {
-            hitGate = g;
+          if (angleDiff(g.angle + rot, hitAngle) <= g.width * 0.6) {
+            matched = g;
             break;
           }
         }
+        const iy = cy + R;
 
-        if (hitGate && !hitGate.decoy) {
-          hitGate.locked = true;
-          score += 100 * level;
-          repulsor = Math.min(100, repulsor + 34);
-          playLatchSound(520);
-          shake = 6;
+        if (matched && !matched.decoy) {
+          matched.hitsNeeded -= 1;
+          combo += 1;
+          arcCharge = Math.min(3, arcCharge + 1);
+          repulsor = Math.min(100, repulsor + 28);
+
+          if (matched.hitsNeeded <= 0) {
+            matched.locked = true;
+            score += 100 * combo;
+            playMetalPartFit(1.18 + Math.min(combo, 5) * 0.06, 0.34);
+            addShockwave(cx, iy, R * 1.2, "#fbbf24");
+            addSparks(cx, iy, 22, 120, 320, "gold");
+            addShake(6, 0.14);
+            flashAlpha = 0.16;
+
+            // Lightning Arc chain lock (zero slow-mo)
+            if (arcCharge >= 3) {
+              const extra = gates.find(g => !g.locked && !g.decoy);
+              if (extra) {
+                extra.hitsNeeded = 0;
+                extra.locked = true;
+                arcCharge = 0;
+                score += 175;
+                playArcSound();
+                const r1 = matched.layer === 1 ? innerAngle : ringAngle;
+                const r2 = extra.layer === 1 ? innerAngle : ringAngle;
+                addArcBeam(matched.angle + r1, extra.angle + r2, R);
+                addSparks(cx, cy, 20, 140, 340, "blue");
+                showStatus("LIGHTNING ARC CHAIN!");
+              }
+            }
+          } else {
+            score += 45;
+            playMetalPartFit(0.95, 0.3);
+            addSparks(cx, iy, 14, 90, 220, "gold");
+            showStatus("HEAVY GATE — 1 MORE HIT");
+          }
+
           syncHud();
-
           const remaining = gates.filter(g => !g.locked && !g.decoy).length;
           if (remaining === 0) {
             if (level === MAX_LEVEL) {
               mode = "climax_aim";
               repulsor = 100;
               syncHud();
-              notify("RINGS BROKEN — HOLD REPULSOR & FIRE R");
+              deckHint.textContent = "Hold Repulsor Blast & release to shatter R!";
+              showStatus("HOLD REPULSOR → BLAST R");
             } else {
+              stopBeatLoop();
+              playMegaThunderBlast();
+              addShards(cx, cy, 26);
+              addShockwave(cx, cy, R * 2.5, "#fbbf24");
+              addBolts(7);
+              addShake(12, 0.35);
+              flashAlpha = 0.45;
               save.bestScore = Math.max(save.bestScore, score);
               save.maxUnlocked = Math.min(MAX_LEVEL, Math.max(save.maxUnlocked, level + 1));
+              save.stars += 1;
               persistSave();
-              openModal(
-                `LEVEL ${level} CLEARED`,
-                `Score: ${score} • Best: ${save.bestScore}`,
-                "Next Level",
-                () => setupLevel(level + 1)
-              );
+              setTimeout(() => {
+                openModal(
+                  `LEVEL ${level} CLEARED`,
+                  `Score: ${score}  •  Best: ${save.bestScore}\nStars: ${save.stars} ⭐`,
+                  "Next Level",
+                  () => setupLevel(level + 1),
+                  "Retry Level",
+                  () => setupLevel(level)
+                );
+              }, 560);
             }
+          } else if (ammo <= 0) {
+            outOfShots();
           }
         } else {
-          shake = 10;
-          playLatchSound(110);
-          if (ammo <= 0) {
-            openModal(
-              "OUT OF SHOTS",
-              `Missed on last shot at Level ${level}.\nRetry this level only.`,
-              "Retry Level",
-              () => setupLevel(level)
-            );
-          }
+          combo = 0;
+          arcCharge = 0;
+          playMetalPartFit(0.62, 0.38);
+          addShockwave(cx, cy, R * 1.6, "#ef4444");
+          addSparks(cx, iy, 22, 110, 300, "blue");
+          addShake(11, 0.25);
+          flashAlpha = 0.28;
+          syncHud();
+          if (ammo <= 0) outOfShots();
         }
       }
 
-      // Repulsor hold-to-consume -> release blast
+      function triggerClimaxReveal() {
+        stopBeatLoop();
+        mode = "climax_reveal";
+        climaxTimer = CLIMAX_DURATION_SEC;
+        playMegaThunderBlast();
+        addShards(cx, cy, 42);
+        addShockwave(cx, cy, R * 3.1, "#38bdf8");
+        addBolts(12);
+        addSparks(cx, cy, 60, 180, 520, "blue");
+        addShake(18, 0.65);
+        flashAlpha = 0.78;
+        if (navigator.vibrate) navigator.vibrate([60, 30, 120]);
+        save.bestScore = Math.max(save.bestScore, score + 1000);
+        score += 1000;
+        save.maxUnlocked = MAX_LEVEL;
+        persistSave();
+        deckHint.textContent = "MJOLNIR UNLEASHED";
+        syncHud();
+      }
+
       function beginHold() {
         if (mode !== "play" && mode !== "climax_aim") return;
         if (repulsor < 100 && mode !== "climax_aim") {
-          notify("NEED 100% REPULSOR");
+          showStatus("CHARGE REPULSOR TO 100%");
           return;
         }
-        ensureAudio();
+        initAudio();
         holdingRepulsor = true;
         holdCharge = 0;
         startRepulsorIntake();
@@ -511,201 +911,399 @@
         if (!holdingRepulsor) return;
         holdingRepulsor = false;
         stopRepulsorIntake();
-        if (holdCharge >= 0.45) {
+        if (holdCharge >= 0.42) {
           repulsor = 0;
-          flash = 0.65;
-          shake = 15;
-          playThunderBlast();
-          if (mode === "climax_aim" || level === MAX_LEVEL) {
-            mode = "climax_reveal";
-            climaxTimer = CLIMAX_DURATION_SEC;
-          } else {
-            for (const g of gates) if (!g.decoy) g.locked = true;
-            score += 250;
-            const remaining = gates.filter(g => !g.locked && !g.decoy).length;
-            if (remaining === 0) {
-              save.maxUnlocked = Math.min(MAX_LEVEL, Math.max(save.maxUnlocked, level + 1));
-              persistSave();
-              openModal("REPULSOR BREACH", `Level ${level} cleared!`, "Next Level", () => setupLevel(level + 1));
-            }
-          }
           syncHud();
+          if (mode === "climax_aim" || level === MAX_LEVEL) {
+            triggerClimaxReveal();
+          } else {
+            playMegaThunderBlast();
+            addBolts(8);
+            addShockwave(cx, cy, R * 2.4, "#38bdf8");
+            addShake(14, 0.35);
+            flashAlpha = 0.52;
+            const lockedCount = gates.filter(g => !g.locked && !g.decoy).length;
+            gates.forEach(g => { if (!g.decoy) { g.hitsNeeded = 0; g.locked = true; } });
+            score += lockedCount * 120;
+            save.bestScore = Math.max(save.bestScore, score);
+            save.maxUnlocked = Math.min(MAX_LEVEL, Math.max(save.maxUnlocked, level + 1));
+            persistSave();
+            stopBeatLoop();
+            setTimeout(() => {
+              openModal(
+                "REPULSOR BREACH",
+                `Level ${level} cleared!\nScore: ${score}  •  Best: ${save.bestScore}`,
+                "Next Level",
+                () => setupLevel(level + 1)
+              );
+            }, 520);
+          }
         }
         holdCharge = 0;
       }
 
+      // ==================== CONTROLS ====================
+      function startLaunch(e) {
+        if (mode !== "idle") return;
+        if (e && e.cancelable) e.preventDefault();
+        initAudio();
+        launchOverlay.classList.add("hidden");
+        mode = "intro_rune";
+        introTimer = 0;
+        introThuds = [false, false, false, false];
+        playMetalPartFit(0.85, 0.34);
+      }
+      launchOverlay.addEventListener("pointerdown", startLaunch);
+      launchOverlay.addEventListener("click", startLaunch);
+
+      canvas.addEventListener("pointerdown", () => {
+        if (mode === "play" || mode === "climax_aim") fireLock();
+      });
       btnFire.addEventListener("pointerdown", (e) => { e.stopPropagation(); fireLock(); });
       btnRepulsor.addEventListener("pointerdown", (e) => { e.stopPropagation(); beginHold(); });
       window.addEventListener("pointerup", endHold);
       window.addEventListener("pointercancel", endHold);
 
-      btnSound.onclick = () => {
+      btnBeat.addEventListener("click", () => {
+        beatOn = !beatOn;
+        btnBeat.textContent = beatOn ? "🎵" : "🔇";
+        showStatus(beatOn ? "BEAT ON" : "BEAT MUTED");
+      });
+      btnSound.addEventListener("click", () => {
         soundOn = !soundOn;
         btnSound.textContent = soundOn ? "🔊" : "🔇";
         if (!soundOn) stopRepulsorIntake();
-      };
-      btnRetry.onclick = () => {
+      });
+      btnRetry.addEventListener("click", () => {
         if (mode === "play" || mode === "climax_aim") setupLevel(level);
-      };
-      btnLevelSelect.onclick = () => {
-        const target = prompt(`Enter unlocked level (1-${save.maxUnlocked}):`, String(level));
-        const n = Number(target);
-        if (n >= 1 && n <= save.maxUnlocked) setupLevel(n);
-      };
-
-      launchOverlay.addEventListener("pointerdown", () => {
-        ensureAudio();
-        launchOverlay.classList.add("hidden");
-        mode = "intro_rune";
-        introTimer = 0;
-        playLatchSound(280);
+      });
+      btnSelect.addEventListener("click", () => {
+        const val = prompt(`Jump to unlocked level (1 - ${save.maxUnlocked}):`, String(level));
+        const n = Number(val);
+        if (Number.isFinite(n) && n >= 1 && n <= save.maxUnlocked) setupLevel(Math.floor(n));
       });
 
-      // Vector Art Helpers
-      function drawTriquetra(alpha) {
+      // ==================== VECTOR ART ====================
+      function drawTriquetraBackdrop(radius, alpha = 1) {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.globalAlpha = alpha;
+
+        // Outer celestial compass + 12 notches
+        ctx.save();
+        ctx.rotate(spinAngle * 0.42);
         ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 2.4;
-        for (let k = 0; k < 2; k++) {
-          const scale = k === 0 ? 1.0 : 0.9;
+        ctx.lineWidth = 2.6;
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 18;
+        ctx.beginPath(); ctx.arc(0, 0, radius * 1.18, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * radius * 1.09, Math.sin(a) * radius * 1.09);
+          ctx.lineTo(Math.cos(a) * radius * 1.27, Math.sin(a) * radius * 1.27);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Twin-line Triquetra knot
+        ctx.save();
+        ctx.rotate(-spinAngle * 0.65);
+        ctx.shadowColor = "#0ea5e9";
+        ctx.shadowBlur = 16;
+        [1.0, 0.89].forEach((sc, k) => {
+          ctx.strokeStyle = k === 0 ? "#7dd3fc" : "rgba(253, 224, 71, 0.72)";
+          ctx.lineWidth = k === 0 ? 2.6 : 1.7;
           for (let i = 0; i < 3; i++) {
             ctx.save();
-            ctx.rotate((i * Math.PI * 2) / 3 + ringAngle * 0.25);
+            ctx.rotate((i * Math.PI * 2) / 3);
             ctx.beginPath();
-            ctx.ellipse(0, -R * 0.34 * scale, R * 0.36 * scale, R * 0.58 * scale, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, -radius * 0.35 * sc, radius * 0.39 * sc, radius * 0.63 * sc, 0, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
           }
-        }
-        ctx.beginPath();
-        ctx.arc(0, 0, R * 0.38, 0, Math.PI * 2);
+        });
+        ctx.restore();
+
+        // Small inner golden medallion + orbiting micro-spell halo
+        ctx.save();
+        ctx.rotate(spinAngle * 1.15);
         ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.2;
+        ctx.shadowColor = "#f59e0b";
+        ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.arc(0, 0, radius * 0.44, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([4, 7]);
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.85)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, 0, radius * 0.54, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.arc(radius * 0.54, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawCenterRuneR(alpha = 1, scale = 1) {
+        if (alpha <= 0.01) return;
+        const s = R * 0.23 * scale;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.globalAlpha = alpha;
+        const g = ctx.createLinearGradient(-s, -s, s, s);
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.5, "#fde047");
+        g.addColorStop(1, "#f59e0b");
+        ctx.strokeStyle = g;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = Math.max(4, s * 0.24);
+        ctx.shadowColor = "#fbbf24";
+        ctx.shadowBlur = 22;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.42, s * 0.88);
+        ctx.lineTo(-s * 0.42, -s * 0.88);
+        ctx.lineTo(s * 0.48, -s * 0.88);
+        ctx.lineTo(s * 0.56, -s * 0.42);
+        ctx.lineTo(s * 0.34, -s * 0.02);
+        ctx.lineTo(-s * 0.42, -s * 0.02);
+        ctx.lineTo(s * 0.58, s * 0.88);
         ctx.stroke();
         ctx.restore();
       }
 
-      function drawRuneR(alpha, scale = 1) {
-        const s = R * 0.24 * scale;
+      function drawTwelvePartsIntro(t) {
+        const clamped = Math.max(0, Math.min(1, t / 1.25));
+        const eased = 1 - Math.pow(1 - clamped, 3);
+        const dist = R * (1.85 - eased * 0.85);
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.globalAlpha = alpha;
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = Math.max(4, s * 0.22);
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(-s * 0.4, s * 0.85);
-        ctx.lineTo(-s * 0.4, -s * 0.85);
-        ctx.lineTo(s * 0.48, -s * 0.85);
-        ctx.lineTo(s * 0.52, -s * 0.1);
-        ctx.lineTo(-s * 0.4, -s * 0.1);
-        ctx.lineTo(s * 0.55, s * 0.85);
-        ctx.stroke();
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2 + (1 - eased) * 0.48;
+          ctx.save();
+          ctx.rotate(a);
+          ctx.translate(dist, 0);
+          ctx.rotate(Math.PI * 0.5);
+          const g = ctx.createLinearGradient(-15, 0, 15, 0);
+          g.addColorStop(0, "#78350f");
+          g.addColorStop(0.5, "#fde047");
+          g.addColorStop(1, "#fffbeb");
+          ctx.fillStyle = g;
+          ctx.shadowColor = "#f59e0b";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.moveTo(-13, -6); ctx.lineTo(13, -6);
+          ctx.lineTo(9, 7); ctx.lineTo(-9, 7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
         ctx.restore();
       }
 
       function drawMjolnirPortrait(progress) {
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.globalAlpha = Math.min(1, progress * 1.4);
-        ctx.shadowColor = "#38bdf8";
-        ctx.shadowBlur = 32;
+        ctx.globalAlpha = Math.min(1, progress * 1.6);
+        const pulse = 1 + Math.sin(spinAngle * 6) * 0.03;
+        ctx.scale(pulse, pulse);
+
+        // Energy aura
+        const aura = ctx.createRadialGradient(0, -18, 12, 0, -18, R * 1.15);
+        aura.addColorStop(0, "rgba(56, 189, 248, 0.55)");
+        aura.addColorStop(0.55, "rgba(251, 191, 36, 0.22)");
+        aura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath(); ctx.arc(0, -18, R * 1.15, 0, Math.PI * 2); ctx.fill();
+
         // Handle
-        ctx.fillStyle = "#94a3b8";
-        ctx.fillRect(-8, -10, 16, 86);
-        // Hammer head
-        const g = ctx.createLinearGradient(-62, -62, 62, -6);
-        g.addColorStop(0, "#e2e8f0");
-        g.addColorStop(0.5, "#38bdf8");
-        g.addColorStop(1, "#fbbf24");
-        ctx.fillStyle = g;
-        ctx.fillRect(-60, -60, 120, 52);
-        // Rune engraving
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(-9, -4, 18, 92);
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2;
+        for (let y = 16; y <= 76; y += 16) {
+          ctx.beginPath(); ctx.moveTo(-9, y); ctx.lineTo(9, y + 6); ctx.stroke();
+        }
+        // Pommel
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath(); ctx.arc(0, 92, 12, 0, Math.PI * 2); ctx.fill();
+
+        // Hammer Head
+        const hg = ctx.createLinearGradient(-64, -68, 64, -6);
+        hg.addColorStop(0, "#f8fafc");
+        hg.addColorStop(0.42, "#38bdf8");
+        hg.addColorStop(0.75, "#94a3b8");
+        hg.addColorStop(1, "#fbbf24");
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.moveTo(-58, -68); ctx.lineTo(58, -68);
+        ctx.lineTo(68, -54); ctx.lineTo(68, -14);
+        ctx.lineTo(58, -4); ctx.lineTo(-58, -4);
+        ctx.lineTo(-68, -14); ctx.lineTo(-68, -54);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Engraved center band
         ctx.strokeStyle = "#020617";
         ctx.lineWidth = 3;
-        ctx.strokeRect(-42, -46, 84, 24);
+        ctx.strokeRect(-42, -52, 84, 32);
         ctx.restore();
       }
 
-      let last = performance.now();
-      function loop(now) {
-        const dt = Math.min((now - last) / 1000, 0.05);
-        last = now;
+      // ==================== MAIN LOOP ====================
+      let lastTime = performance.now();
+      function frame(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
 
         ctx.fillStyle = "#000000";
         ctx.fillRect(0, 0, W, H);
 
-        ctx.save();
-        if (shake > 0) {
-          ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-          shake = Math.max(0, shake - dt * 38);
+        for (const p of ambient) {
+          p.x += p.vx * dt; p.y -= p.vy * dt;
+          if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
+          if (p.x < -6) p.x = W + 6;
+          if (p.x > W + 6) p.x = -6;
+          ctx.fillStyle = p.hue === "blue" ? `rgba(125,211,252,${p.alpha})` : `rgba(251,191,36,${p.alpha})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         }
+
+        ctx.save();
+        if (shakeTime > 0) {
+          shakeTime -= dt;
+          ctx.translate((Math.random() - 0.5) * shakeMag * 2, (Math.random() - 0.5) * shakeMag * 2);
+        }
+
+        spinAngle += (mode === "play" || mode === "climax_aim" ? 1.05 : 0.55) * dt;
 
         if (mode === "intro_rune") {
           introTimer += dt;
-          drawRuneR(Math.min(1, introTimer * 1.4), 1.15);
-          if (introTimer >= 1.35) {
+          drawCenterRuneR(Math.min(1, introTimer * 1.6), 1.35);
+          if (introTimer >= 1.25) {
+            mode = "intro_parts";
+            introTimer = 0;
+            playMetalPartFit(0.95, 0.34);
+          }
+        } else if (mode === "intro_parts") {
+          introTimer += dt;
+          if (introTimer > 0.35 && !introThuds[1]) { introThuds[1] = true; playMetalPartFit(1.08, 0.34); addSparks(cx, cy, 14, 90, 240, "gold"); }
+          if (introTimer > 0.72 && !introThuds[2]) { introThuds[2] = true; playMetalPartFit(1.22, 0.36); addSparks(cx, cy, 18, 120, 280, "gold"); }
+          drawTriquetraBackdrop(R * 0.96, 0.68);
+          drawTwelvePartsIntro(introTimer);
+          if (introTimer >= 1.25) {
             mode = "intro_title";
             introTimer = 0;
             titleSplash.classList.add("visible");
-            playThunderBlast();
-            flash = 0.5;
+            playMegaThunderBlast();
+            addShockwave(cx, cy, R * 3.0, "#38bdf8");
+            addBolts(10);
+            addSparks(cx, cy, 48, 160, 480, "blue");
+            addShake(15, 0.45);
+            flashAlpha = 0.64;
           }
         } else if (mode === "intro_title") {
           introTimer += dt;
-          drawTriquetra(0.55);
-          if (introTimer >= 1.65) {
+          drawTriquetraBackdrop(R * 0.96, 0.85);
+          drawCenterRuneR(1, 1.0);
+          if (introTimer >= 1.55) {
             titleSplash.classList.remove("visible");
             setupLevel(save.maxUnlocked);
           }
         } else if (mode === "play" || mode === "climax_aim") {
-          if (holdingRepulsor) holdCharge = Math.min(1, holdCharge + dt * 1.2);
+          if (holdingRepulsor) holdCharge = Math.min(1, holdCharge + dt * 1.15);
+          reverseTimer -= dt;
+          if (reverseTimer <= 0 && level >= 4) {
+            ringDir *= -1;
+            reverseTimer = Math.max(2.2, 4.0 - level * 0.014);
+            showStatus("SPIN REVERSED!");
+          }
           ringAngle += ringSpeed * ringDir * dt;
           innerAngle -= ringSpeed * 0.84 * ringDir * dt;
+          for (const g of gates) {
+            if (g.osc && !g.locked) {
+              g.phase += dt * 2.4;
+              g.angle = g.baseAngle + Math.sin(g.phase) * 0.24;
+            }
+          }
 
-          drawTriquetra(0.45);
+          drawTriquetraBackdrop(R * 0.94, 0.56);
+
           ctx.save();
           ctx.translate(cx, cy);
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-          ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
-          if (level === MAX_LEVEL) {
-            ctx.beginPath(); ctx.arc(0, 0, R * 0.72, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.34)"; ctx.lineWidth = 5; ctx.stroke();
+
+          if (level === MAX_LEVEL || (level >= 8 && level % 2 === 0)) {
+            ctx.beginPath(); ctx.arc(0, 0, R * 0.72, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.28)"; ctx.lineWidth = 4; ctx.stroke();
           }
 
           for (const g of gates) {
             const rad = g.layer === 1 ? R * 0.72 : R;
             const rot = g.layer === 1 ? innerAngle : ringAngle;
+            ctx.save();
             ctx.beginPath();
             ctx.arc(0, 0, rad, g.angle + rot - g.width * 0.5, g.angle + rot + g.width * 0.5);
-            ctx.strokeStyle = g.locked ? "#38bdf8" : (g.decoy ? "#ef4444" : "#fbbf24");
-            ctx.lineWidth = 10;
+            if (g.locked) {
+              ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 10; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 16;
+            } else if (g.decoy) {
+              ctx.setLineDash([7, 7]);
+              ctx.strokeStyle = "#f87171"; ctx.lineWidth = 7; ctx.shadowColor = "#ef4444"; ctx.shadowBlur = 12;
+            } else if (g.hitsNeeded > 1) {
+              ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 13; ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 20;
+            } else {
+              ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 11; ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 18;
+            }
             ctx.stroke();
+            ctx.restore();
           }
           ctx.restore();
 
-          drawRuneR(mode === "climax_aim" ? 1 : 0.75, 0.85);
+          if (holdingRepulsor) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(cx, cy, R * (1.1 - holdCharge * 0.65), 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(125,211,252,${0.4 + holdCharge * 0.5})`;
+            ctx.lineWidth = 3 + holdCharge * 4;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          drawCenterRuneR(mode === "climax_aim" ? 1 : 0.92, mode === "climax_aim" ? 1.05 : 0.92);
+
+          // Bottom launcher reticle
+          const ly = H * 0.88;
+          ctx.save();
+          ctx.beginPath(); ctx.arc(cx, ly, 15, 0, Math.PI * 2);
+          ctx.strokeStyle = repulsor >= 100 ? "#fde047" : "#7dd3fc";
+          ctx.lineWidth = 2.4; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 14; ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, ly, 5.5, 0, Math.PI * 2); ctx.fillStyle = "#fbbf24"; ctx.fill();
+          ctx.restore();
 
           if (shot) {
             shot.y -= shot.speed * dt;
-            ctx.fillStyle = "#fef08a";
-            ctx.beginPath(); ctx.arc(cx, shot.y, 8, 0, Math.PI * 2); ctx.fill();
-            if (shot.y <= cy + R) {
-              shot = null;
-              checkShotImpact();
-            }
+            ctx.save();
+            ctx.beginPath(); ctx.arc(cx, shot.y, 9, 0, Math.PI * 2);
+            ctx.fillStyle = "#fef08a"; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 22; ctx.fill();
+            ctx.restore();
+            if (shot.y <= cy + R) { shot = null; resolveImpact(); }
           }
         } else if (mode === "climax_reveal") {
           climaxTimer -= dt;
           const progress = 1 - Math.max(0, climaxTimer) / CLIMAX_DURATION_SEC;
-          drawTriquetra(0.35);
+          if (Math.random() < 0.25) addBolts(3);
+          drawTriquetraBackdrop(R * 0.96, 0.35);
           drawMjolnirPortrait(progress);
 
           ctx.fillStyle = "#bae6fd";
-          ctx.font = "800 13px system-ui";
+          ctx.font = "800 13px system-ui, sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText(`THUNDER FINALE: ${Math.max(0, climaxTimer).toFixed(1)}s`, cx, H - 24);
+          ctx.fillText(`THUNDER FINALE: ${Math.max(0, climaxTimer).toFixed(1)}s`, cx, H - 22);
 
           if (climaxTimer <= 0) {
             mode = "ended";
@@ -716,29 +1314,72 @@
                 "GAME COMPLETED",
                 `RUNE LORD THUNDER RINGS\nEND OF RUN • Score: ${score}`,
                 "Replay Run",
-                () => {
-                  blackout.classList.remove("active");
-                  score = 0; repulsor = 0;
-                  setupLevel(1);
-                }
+                () => { blackout.classList.remove("active"); score = 0; repulsor = 0; setupLevel(1); }
               );
-            }, 700);
+            }, 850);
           }
         } else {
-          drawTriquetra(0.4);
-          drawRuneR(0.85, 0.9);
+          drawTriquetraBackdrop(R * 0.92, 0.5);
+          drawCenterRuneR(0.88, 0.92);
+        }
+
+        // Shockwaves
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.r += (sw.maxR - sw.r) * dt * 7.2;
+          sw.life -= dt * 2.1;
+          if (sw.life <= 0) { shockwaves.splice(i, 1); continue; }
+          ctx.save(); ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.strokeStyle = sw.color; ctx.globalAlpha = sw.life * 0.85; ctx.lineWidth = 3.5 * sw.life + 0.6; ctx.stroke(); ctx.restore();
+        }
+        // Arc Beams
+        for (let i = arcBeams.length - 1; i >= 0; i--) {
+          const ab = arcBeams[i];
+          ab.life -= dt * 2.7;
+          if (ab.life <= 0) { arcBeams.splice(i, 1); continue; }
+          ctx.save(); ctx.beginPath();
+          ab.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.strokeStyle = `rgba(125,211,252,${ab.life})`; ctx.lineWidth = 4 * ab.life + 1; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 20; ctx.stroke(); ctx.restore();
+        }
+        // Bolts
+        for (let i = bolts.length - 1; i >= 0; i--) {
+          const b = bolts[i];
+          b.life -= dt * 2.4;
+          if (b.life <= 0) { bolts.splice(i, 1); continue; }
+          ctx.save(); ctx.beginPath();
+          b.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.strokeStyle = `rgba(186,230,253,${b.life})`; ctx.lineWidth = 3 * b.life + 0.8; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 20; ctx.stroke(); ctx.restore();
+        }
+        // Sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vx *= 0.95; sp.vy *= 0.95;
+          sp.life -= sp.decay * dt;
+          if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+          ctx.fillStyle = sp.hue === "blue" ? `rgba(125,211,252,${sp.life})` : `rgba(251,191,36,${sp.life})`;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2); ctx.fill();
+        }
+        // Shards
+        for (let i = shards.length - 1; i >= 0; i--) {
+          const sh = shards[i];
+          sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 320 * dt;
+          sh.rot += sh.vrot * dt; sh.life -= sh.decay * dt;
+          if (sh.life <= 0) { shards.splice(i, 1); continue; }
+          ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot);
+          ctx.globalAlpha = sh.life; ctx.fillStyle = sh.color;
+          ctx.fillRect(-sh.w * 0.5, -sh.h * 0.5, sh.w, sh.h); ctx.restore();
         }
 
         ctx.restore();
 
-        if (flash > 0) {
-          ctx.fillStyle = `rgba(186, 230, 253, ${flash})`;
+        if (flashAlpha > 0) {
+          ctx.fillStyle = `rgba(186,230,253,${flashAlpha})`;
           ctx.fillRect(0, 0, W, H);
-          flash = Math.max(0, flash - dt * 2.2);
+          flashAlpha = Math.max(0, flashAlpha - dt * 2.3);
         }
-        requestAnimationFrame(loop);
+        requestAnimationFrame(frame);
       }
-      requestAnimationFrame(loop);
+      requestAnimationFrame(frame);
     })();
   </script>
 </body>
