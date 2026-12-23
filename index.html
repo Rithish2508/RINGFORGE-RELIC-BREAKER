@@ -212,7 +212,7 @@
           <div class="splash-word">RINGFORGE: RELIC BREAKER</div>
         </div>
         <div class="splash-bottom">
-          <div class="splash-by">BY RITHESH</div>
+          <div class="splash-by">BY RITHISH</div>
         </div>
       </div>
       <div id="launch-overlay" role="button" aria-label="RINGFORGE: RELIC BREAKER — Tap to Play">
@@ -245,6 +245,7 @@
   <script>
     (() => {
       const GAME_TITLE = "RINGFORGE: RELIC BREAKER";
+      const CREATOR_CREDIT = "BY RITHISH";
       const MAX_LEVEL = 100;
       const CLIMAX_DURATION_SEC = 5.0;
       const STORAGE_KEY = "ringforge_relic_breaker_save_v1";
@@ -281,7 +282,6 @@
       const modalPrimary = document.getElementById("modal-primary");
       const modalSecondary = document.getElementById("modal-secondary");
 
-      // ==================== 70/30 MARVEL ROSTER & SIGNATURE WEAPONS ====================
       const THOR_FINALE = {
         name: "THOR",
         weapon: "MJOLNIR",
@@ -472,7 +472,6 @@
       window.addEventListener("resize", resize);
       resize();
 
-      // ==================== WEB AUDIO ENGINE ====================
       let audioCtx = null, masterGain = null, reverbNode = null;
       let soundOn = true, beatOn = true, beatTimer = null, beatStep = 0;
       let intakeNodes = null;
@@ -737,7 +736,6 @@
         if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
       }
 
-      // ==================== VISUAL FX ====================
       let spinAngle = 0, shakeTime = 0, shakeMag = 0, flashAlpha = 0;
       let shockwaves = [], sparks = [], shards = [], bolts = [], arcBeams = [], blastWaves = [], runePieces = [], ambient = [];
       let runeShatterTimer = 0;
@@ -849,7 +847,6 @@
         flashAlpha = 0.82;
       }
 
-      // ==================== GAME STATE ====================
       let mode = "idle";
       let introTimer = 0, introThuds = [false, false, false, false];
       let level = 1, score = 0, combo = 0, arcCharge = 0;
@@ -1710,7 +1707,7 @@
             setTimeout(() => {
               openModal(
                 "GAME COMPLETED",
-                `${GAME_TITLE}\nEND OF RUN • Score: ${score}`,
+                `${GAME_TITLE}\n${CREATOR_CREDIT}\nEND OF RUN • Score: ${score}`,
                 "Replay Run",
                 () => { blackout.classList.remove("active"); score = 0; repulsor = 0; setupLevel(1); }
               );
