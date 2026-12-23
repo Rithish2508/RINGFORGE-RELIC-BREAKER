@@ -248,8 +248,9 @@
       const CREATOR_CREDIT = "BY RITHISH";
       const MAX_LEVEL = 50;
       const CLIMAX_DURATION_SEC = 5.0;
-      const STORAGE_KEY = "ringforge_relic_breaker_save_v5_50lvl";
-      const SEED_KEY = "ringforge_relic_breaker_player_seed_v5_50lvl";
+      const POST_CREDITS_SEC = 5.5;
+      const STORAGE_KEY = "ringforge_relic_breaker_save_v6_50lvl";
+      const SEED_KEY = "ringforge_relic_breaker_player_seed_v6_50lvl";
 
       const stageWrap = document.getElementById("stage-wrap");
       const canvas = document.getElementById("scene");
@@ -292,7 +293,7 @@
         tier: "finale"
       };
 
-      const WELL_KNOWN_70 = [
+      const MAJOR_ICONS = [
         { name: "IRON MAN", weapon: "REPULSOR CORE", emblem: "arc", color: "#ef4444", glow: "#facc15" },
         { name: "CAPTAIN AMERICA", weapon: "VIBRANIUM SHIELD", emblem: "shield", color: "#2563eb", glow: "#e2e8f0" },
         { name: "HULK", weapon: "GAMMA FISTS", emblem: "fist", color: "#22c55e", glow: "#bef264" },
@@ -308,94 +309,40 @@
         { name: "THANOS", weapon: "INFINITY GAUNTLET", emblem: "gauntlet", color: "#9333ea", glow: "#fbbf24" },
         { name: "DEADPOOL", weapon: "KATANAS", emblem: "blades", color: "#b91c1c", glow: "#1e293b" },
         { name: "WOLVERINE", weapon: "ADAMANTIUM CLAWS", emblem: "claw", color: "#eab308", glow: "#38bdf8" },
-        { name: "GROOT", weapon: "LIVING WOOD", emblem: "staff", color: "#84cc16", glow: "#d97706" },
-        { name: "ROCKET", weapon: "PLASMA CANNON", emblem: "cannon", color: "#ea580c", glow: "#fdba74" },
-        { name: "STAR-LORD", weapon: "ELEMENT GUNS", emblem: "visor", color: "#be123c", glow: "#fbbf24" },
-        { name: "GAMORA", weapon: "GODSLAYER", emblem: "blades", color: "#16a34a", glow: "#f472b6" },
-        { name: "DRAX", weapon: "TWIN DAGGERS", emblem: "blades", color: "#64748b", glow: "#ef4444" },
-        { name: "MANTIS", weapon: "EMPATHIC PULSE", emblem: "hex", color: "#4ade80", glow: "#facc15" },
-        { name: "NEBULA", weapon: "SHOCK BATON", emblem: "staff", color: "#0284c7", glow: "#c084fc" },
-        { name: "ANT-MAN", weapon: "PYM DISC", emblem: "shield", color: "#dc2626", glow: "#94a3b8" },
-        { name: "WASP", weapon: "BIO STINGS", emblem: "lightning", color: "#facc15", glow: "#38bdf8" },
-        { name: "FALCON", weapon: "EXO WINGS", emblem: "bow", color: "#f8fafc", glow: "#ef4444" },
-        { name: "WINTER SOLDIER", weapon: "CYBER ARM", emblem: "gauntlet", color: "#475569", glow: "#e2e8f0" },
+        { name: "ODIN", weapon: "GUNGNIR SPEAR", emblem: "staff", color: "#fbbf24", glow: "#38bdf8" },
         { name: "VALKYRIE", weapon: "DRAGONFANG", emblem: "blades", color: "#0ea5e9", glow: "#fde047" },
-        { name: "SHURI", weapon: "SONIC GAUNTLETS", emblem: "gauntlet", color: "#38bdf8", glow: "#a855f7" },
-        { name: "MOON KNIGHT", weapon: "CRESCENT DARTS", emblem: "crescent", color: "#f8fafc", glow: "#cbd5e1" },
-        { name: "MS. MARVEL", weapon: "HARD LIGHT", emblem: "lightning", color: "#3b82f6", glow: "#ef4444" },
-        { name: "SHE-HULK", weapon: "GAMMA FISTS", emblem: "fist", color: "#10b981", glow: "#a855f7" },
-        { name: "PROFESSOR X", weapon: "CEREBRO", emblem: "eye", color: "#0284c7", glow: "#fde047" },
+        { name: "HEIMDALL", weapon: "HOFUND SWORD", emblem: "blades", color: "#eab308", glow: "#38bdf8" },
+        { name: "DOCTOR DOOM", weapon: "LATVERIAN TECH", emblem: "helm", color: "#15803d", glow: "#cbd5e1" },
         { name: "MAGNETO", weapon: "MAGNETIC FIELD", emblem: "helm", color: "#dc2626", glow: "#c084fc" },
         { name: "STORM", weapon: "TEMPEST BOLT", emblem: "lightning", color: "#e2e8f0", glow: "#38bdf8" },
         { name: "CYCLOPS", weapon: "OPTIC VISOR", emblem: "visor", color: "#ef4444", glow: "#fde047" },
         { name: "JEAN GREY", weapon: "PHOENIX FIRE", emblem: "star", color: "#f97316", glow: "#fde047" },
-        { name: "MYSTIQUE", weapon: "SHIFT BLADE", emblem: "blades", color: "#2563eb", glow: "#facc15" },
-        { name: "NIGHTCRAWLER", weapon: "BAMF RAPIER", emblem: "blades", color: "#4f46e5", glow: "#f43f5e" },
-        { name: "COLOSSUS", weapon: "ORGANIC STEEL", emblem: "fist", color: "#94a3b8", glow: "#ef4444" },
-        { name: "ICEMAN", weapon: "CRYO LANCE", emblem: "staff", color: "#06b6d4", glow: "#e0f2fe" },
+        { name: "PROFESSOR X", weapon: "CEREBRO", emblem: "eye", color: "#0284c7", glow: "#fde047" },
+        { name: "STAR-LORD", weapon: "ELEMENT GUNS", emblem: "visor", color: "#be123c", glow: "#fbbf24" },
+        { name: "GROOT", weapon: "LIVING WOOD", emblem: "staff", color: "#84cc16", glow: "#d97706" },
+        { name: "ROCKET", weapon: "PLASMA CANNON", emblem: "cannon", color: "#ea580c", glow: "#fdba74" },
+        { name: "GAMORA", weapon: "GODSLAYER", emblem: "blades", color: "#16a34a", glow: "#f472b6" },
+        { name: "ANT-MAN", weapon: "PYM DISC", emblem: "shield", color: "#dc2626", glow: "#94a3b8" },
+        { name: "WASP", weapon: "BIO STINGS", emblem: "lightning", color: "#facc15", glow: "#38bdf8" },
+        { name: "FALCON", weapon: "EXO WINGS", emblem: "bow", color: "#f8fafc", glow: "#ef4444" },
+        { name: "WINTER SOLDIER", weapon: "CYBER ARM", emblem: "gauntlet", color: "#475569", glow: "#e2e8f0" },
+        { name: "WAR MACHINE", weapon: "SHOULDER CANNON", emblem: "cannon", color: "#64748b", glow: "#38bdf8" },
+        { name: "NICK FURY", weapon: "SHIELD PROTOCOL", emblem: "shield", color: "#334155", glow: "#38bdf8" },
+        { name: "ULTRON", weapon: "SOLAR BEAM", emblem: "arc", color: "#ef4444", glow: "#f87171" },
+        { name: "VENOM", weapon: "SYMBIOTE TENDRILS", emblem: "claw", color: "#1e293b", glow: "#f8fafc" },
+        { name: "MILES MORALES", weapon: "VENOM STRIKE", emblem: "web", color: "#0f172a", glow: "#ef4444" },
         { name: "GHOST RIDER", weapon: "HELLFIRE CHAIN", emblem: "staff", color: "#ea580c", glow: "#fde047" },
         { name: "SILVER SURFER", weapon: "COSMIC BOARD", emblem: "star", color: "#cbd5e1", glow: "#38bdf8" },
         { name: "DAREDEVIL", weapon: "BILLY CLUBS", emblem: "staff", color: "#991b1b", glow: "#f87171" },
         { name: "PUNISHER", weapon: "TACTICAL RIFLE", emblem: "cannon", color: "#f8fafc", glow: "#64748b" },
-        { name: "NICK FURY", weapon: "SHIELD PROTOCOL", emblem: "shield", color: "#334155", glow: "#38bdf8" },
-        { name: "WAR MACHINE", weapon: "SHOULDER CANNON", emblem: "cannon", color: "#64748b", glow: "#38bdf8" },
-        { name: "RESCUE", weapon: "PULSE CORE", emblem: "arc", color: "#06b6d4", glow: "#a855f7" },
-        { name: "ULTRON", weapon: "SOLAR BEAM", emblem: "arc", color: "#ef4444", glow: "#f87171" },
-        { name: "KANG", weapon: "CHRONO BLADE", emblem: "blades", color: "#14b8a6", glow: "#a855f7" },
-        { name: "VENOM", weapon: "SYMBIOTE TENDRILS", emblem: "claw", color: "#1e293b", glow: "#f8fafc" },
-        { name: "CARNAGE", weapon: "CRIMSON AXE", emblem: "blades", color: "#e11d48", glow: "#0f172a" },
-        { name: "GREEN GOBLIN", weapon: "PUMPKIN BOMB", emblem: "stone", color: "#16a34a", glow: "#f97316" },
-        { name: "DOC OCK", weapon: "TENTACLES", emblem: "claw", color: "#eab308", glow: "#22c55e" },
-        { name: "MILES MORALES", weapon: "VENOM STRIKE", emblem: "web", color: "#0f172a", glow: "#ef4444" },
-        { name: "GHOST-SPIDER", weapon: "WEB LINE", emblem: "web", color: "#f8fafc", glow: "#ec4899" },
-        { name: "AMERICA CHAVEZ", weapon: "STAR PORTAL", emblem: "star", color: "#2563eb", glow: "#f43f5e" },
-        { name: "WONG", weapon: "SLING RING", emblem: "eye", color: "#f59e0b", glow: "#38bdf8" },
-        { name: "HEIMDALL", weapon: "HOFUND SWORD", emblem: "blades", color: "#eab308", glow: "#38bdf8" },
-        { name: "ODIN", weapon: "GUNGNIR SPEAR", emblem: "staff", color: "#fbbf24", glow: "#38bdf8" },
+        { name: "MOON KNIGHT", weapon: "CRESCENT DARTS", emblem: "crescent", color: "#f8fafc", glow: "#cbd5e1" },
+        { name: "SHURI", weapon: "SONIC GAUNTLETS", emblem: "gauntlet", color: "#38bdf8", glow: "#a855f7" },
         { name: "HELA", weapon: "NECROSWORDS", emblem: "blades", color: "#15803d", glow: "#22c55e" },
-        { name: "GORR", weapon: "ALL-BLACK", emblem: "blades", color: "#cbd5e1", glow: "#94a3b8" },
-        { name: "PEGGY CARTER", weapon: "SSR SHIELD", emblem: "shield", color: "#1d4ed8", glow: "#fde047" },
-        { name: "GAMBIT", weapon: "BO STAFF", emblem: "staff", color: "#a855f7", glow: "#ec4899" },
-        { name: "ROGUE", weapon: "POWER DRAIN", emblem: "fist", color: "#22c55e", glow: "#facc15" },
-        { name: "JUBILEE", weapon: "PLASMA SPARKS", emblem: "lightning", color: "#facc15", glow: "#ec4899" },
+        { name: "KANG", weapon: "CHRONO BLADE", emblem: "blades", color: "#14b8a6", glow: "#a855f7" },
+        { name: "COLOSSUS", weapon: "ORGANIC STEEL", emblem: "fist", color: "#94a3b8", glow: "#ef4444" },
+        { name: "NIGHTCRAWLER", weapon: "BAMF RAPIER", emblem: "blades", color: "#4f46e5", glow: "#f43f5e" },
         { name: "CABLE", weapon: "TECH RIFLE", emblem: "cannon", color: "#38bdf8", glow: "#fde047" },
-        { name: "DOMINO", weapon: "LUCK SHOT", emblem: "bow", color: "#f8fafc", glow: "#1e293b" },
-        { name: "BEAST", weapon: "FERAL FISTS", emblem: "fist", color: "#2563eb", glow: "#93c5fd" },
-        { name: "ARCHANGEL", weapon: "METAL PINIONS", emblem: "bow", color: "#e2e8f0", glow: "#ec4899" },
-        { name: "DOCTOR DOOM", weapon: "LATVERIAN TECH", emblem: "helm", color: "#15803d", glow: "#cbd5e1" }
-      ];
-
-      const DEEP_30 = [
-        { name: "NOVA", weapon: "NOVA FORCE", emblem: "star", color: "#eab308", glow: "#ef4444" },
-        { name: "BETA RAY BILL", weapon: "STORMBREAKER", emblem: "mjolnir", color: "#d97706", glow: "#38bdf8" },
-        { name: "ADAM WARLOCK", weapon: "SOUL GEM", emblem: "stone", color: "#facc15", glow: "#38bdf8" },
-        { name: "QUASAR", weapon: "QUANTUM BANDS", emblem: "arc", color: "#22c55e", glow: "#fde047" },
-        { name: "MOON DRAGON", weapon: "MIND LANCE", emblem: "crescent", color: "#c084fc", glow: "#f8fafc" },
-        { name: "SILVER SAMURAI", weapon: "TACHYON KATANA", emblem: "blades", color: "#64748b", glow: "#22c55e" },
-        { name: "KRAVEN", weapon: "HUNTING SPEAR", emblem: "bow", color: "#ca8a04", glow: "#16a34a" },
-        { name: "BISHOP", weapon: "ENERGY ABSORBER", emblem: "cannon", color: "#0284c7", glow: "#facc15" },
-        { name: "FORGE", weapon: "INVENTOR GEAR", emblem: "cannon", color: "#f97316", glow: "#38bdf8" },
-        { name: "HAVOK", weapon: "PLASMA RING", emblem: "arc", color: "#38bdf8", glow: "#f8fafc" },
-        { name: "POLARIS", weapon: "MAGNETIC WAVE", emblem: "helm", color: "#10b981", glow: "#a855f7" },
-        { name: "PSYLOCKE", weapon: "PSI-KNIFE", emblem: "blades", color: "#9333ea", glow: "#f472b6" },
-        { name: "SUNSPOT", weapon: "SOLAR FISTS", emblem: "fist", color: "#1e1b4b", glow: "#f97316" },
-        { name: "WARLOCK (NEW MUTANTS)", weapon: "TECH SPEAR", emblem: "staff", color: "#eab308", glow: "#4ade80" },
-        { name: "DARKHAWK", weapon: "AMULET BLADE", emblem: "blades", color: "#7c3aed", glow: "#facc15" },
-        { name: "SENTRY", weapon: "SOLAR AURA", emblem: "star", color: "#fde047", glow: "#f97316" },
-        { name: "BLUE MARVEL", weapon: "ANTIMATTER", emblem: "arc", color: "#2563eb", glow: "#38bdf8" },
-        { name: "HYPERION", weapon: "ATOMIC VISION", emblem: "visor", color: "#f59e0b", glow: "#fef08a" },
-        { name: "SOVEREIGN AYESHA", weapon: "GOLD DRONE", emblem: "stone", color: "#facc15", glow: "#fef9c3" },
-        { name: "COLLECTOR", weapon: "RELIC CUBE", emblem: "stone", color: "#a855f7", glow: "#38bdf8" },
-        { name: "GRANDMASTER", weapon: "PRISM STAFF", emblem: "staff", color: "#06b6d4", glow: "#facc15" },
-        { name: "EGO", weapon: "PLANETARY CORE", emblem: "arc", color: "#38bdf8", glow: "#fde047" },
-        { name: "CHRONOS", weapon: "TIME SEAL", emblem: "eye", color: "#6366f1", glow: "#38bdf8" },
-        { name: "AGAMOTTO", weapon: "ORB OF LIGHT", emblem: "eye", color: "#eab308", glow: "#10b981" },
-        { name: "KNULL", weapon: "ALL-BLACK SWORD", emblem: "blades", color: "#334155", glow: "#ef4444" },
-        { name: "MAGIK", weapon: "SOULSWORD", emblem: "blades", color: "#eab308", glow: "#f43f5e" },
-        { name: "IRON FIST", weapon: "CHI FIST", emblem: "fist", color: "#16a34a", glow: "#fde047" },
-        { name: "LUKE CAGE", weapon: "UNBREAKABLE SKIN", emblem: "shield", color: "#f59e0b", glow: "#fde047" },
-        { name: "HELLCAT", weapon: "LASSO", emblem: "claw", color: "#eab308", glow: "#2563eb" },
-        { name: "PHYLAVEL", weapon: "QUANTUM SABER", emblem: "blades", color: "#0ea5e9", glow: "#facc15" }
+        { name: "GAMBIT", weapon: "BO STAFF", emblem: "staff", color: "#a855f7", glow: "#ec4899" }
       ];
 
       function getOrCreatePlayerSeed() {
@@ -433,9 +380,10 @@
 
       function buildPlayerRoster() {
         const rand = mulberry32(getOrCreatePlayerSeed());
-        const well35 = shuffleCopy(WELL_KNOWN_70, rand).slice(0, 35);
-        const deep14 = shuffleCopy(DEEP_30, rand).slice(0, 14);
-        const pool = shuffleCopy(well35.concat(deep14), rand);
+        // Pin the big three upfront, shuffle the remaining 46 major icons, and lock Thor at 50.
+        const headliners = MAJOR_ICONS.slice(0, 3);
+        const rest = shuffleCopy(MAJOR_ICONS.slice(3), rand);
+        const pool = headliners.concat(rest).slice(0, 49);
         pool.push(THOR_FINALE);
         return pool;
       }
@@ -856,7 +804,7 @@
       let level = 1, score = 0, combo = 0, arcCharge = 0;
       let ammo = 6, repulsor = 0, holdingRepulsor = false, holdCharge = 0;
       let ringAngle = 0, innerAngle = 0, ringSpeed = 1.35, ringDir = 1, reverseTimer = 999;
-      let gates = [], shot = null, climaxTimer = 0;
+      let gates = [], shot = null, climaxTimer = 0, postCreditsTimer = 0;
       let onPrimaryAction = null, onSecondaryAction = null;
 
       function showStatus(text) {
@@ -983,8 +931,7 @@
         stopBeatLoop();
         openModal(
           "OUT OF SHOTS",
-          `Level ${level} shot budget finished.
-Retry this level only — progress is kept.`,
+          `Level ${level} shot budget finished.\nRetry this level only — progress is kept.`,
           "Retry Level",
           () => setupLevel(level)
         );
@@ -1105,8 +1052,7 @@ Retry this level only — progress is kept.`,
             syncHud();
             openModal(
               `REVEALED: ${charObj.name}`,
-              `${charObj.weapon}
-+150 BONUS • Score: ${score} • Stars: ${save.stars} ⭐`,
+              `${charObj.weapon}\n+150 BONUS • Score: ${score} • Stars: ${save.stars} ⭐`,
               "Next Level",
               goNext
             );
@@ -1115,8 +1061,7 @@ Retry this level only — progress is kept.`,
           () => {
             openModal(
               `IT WAS: ${charObj.name}`,
-              `${charObj.weapon}
-Score: ${score} • Stars: ${save.stars} ⭐`,
+              `${charObj.weapon}\nScore: ${score} • Stars: ${save.stars} ⭐`,
               "Next Level",
               goNext
             );
@@ -1532,6 +1477,34 @@ Score: ${score} • Stars: ${save.stars} ⭐`,
         ctx.restore();
       }
 
+      function drawPostCreditsScene(elapsed) {
+        const lines = [
+          { t: 0.0, text: "POST-CREDITS", size: 12, color: "#7dd3fc", spacing: 0.28 },
+          { t: 0.7, text: GAME_TITLE, size: 22, color: "#fde047", spacing: 0.14 },
+          { t: 1.5, text: CREATOR_CREDIT, size: 14, color: "#f8fafc", spacing: 0.26 },
+          { t: 2.5, text: "ALL 50 RELICS SHATTERED", size: 13, color: "#38bdf8", spacing: 0.16 },
+          { t: 3.6, text: "THE RUNE WILL RETURN...", size: 14, color: "#fef08a", spacing: 0.18 }
+        ];
+
+        ctx.save();
+        ctx.textAlign = "center";
+        const centerY = H * 0.45;
+        for (const item of lines) {
+          const local = elapsed - item.t;
+          if (local < 0) continue;
+          const fadeIn = Math.min(1, local / 0.45);
+          const fadeOut = Math.max(0, Math.min(1, (POST_CREDITS_SEC - elapsed) / 0.75));
+          ctx.globalAlpha = fadeIn * fadeOut;
+          ctx.fillStyle = item.color;
+          ctx.shadowColor = item.color;
+          ctx.shadowBlur = 16;
+          ctx.font = `900 ${item.size}px system-ui, sans-serif`;
+          const yOffset = (lines.indexOf(item) - 2) * 40 - (1 - fadeIn) * 10;
+          ctx.fillText(item.text, cx, centerY + yOffset);
+        }
+        ctx.restore();
+      }
+
       let lastTime = performance.now();
       function frame(now) {
         const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -1712,25 +1685,32 @@ Score: ${score} • Stars: ${save.stars} ⭐`,
           drawTriquetraBackdrop(R * 0.96, 0.48, "#38bdf8", "#fde047");
           drawMjolnirPortrait(progress);
 
-          ctx.fillStyle = "#bae6fd";
-          ctx.font = "800 13px system-ui, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(`THUNDER FINALE: ${Math.max(0, climaxTimer).toFixed(1)}s`, cx, H - 22);
-
           if (climaxTimer <= 0) {
-            mode = "ended";
+            mode = "post_credits";
+            postCreditsTimer = 0;
             deck.classList.remove("visible");
             blackout.classList.add("active");
+          }
+        } else if (mode === "post_credits") {
+          postCreditsTimer += dt;
+          drawPostCreditsScene(postCreditsTimer);
+          if (postCreditsTimer >= POST_CREDITS_SEC) {
+            mode = "ended";
             setTimeout(() => {
               openModal(
                 "GAME COMPLETED",
-                `${GAME_TITLE}
-${CREATOR_CREDIT}
-END OF RUN • Score: ${score}`,
+                `${GAME_TITLE}\n${CREATOR_CREDIT}\nEND OF RUN • Score: ${score}`,
                 "Replay Run",
-                () => { blackout.classList.remove("active"); launchOverlay.classList.add("hidden"); launchOverlay.style.display = "none"; score = 0; repulsor = 0; setupLevel(1); }
+                () => {
+                  blackout.classList.remove("active");
+                  launchOverlay.classList.add("hidden");
+                  launchOverlay.style.display = "none";
+                  score = 0;
+                  repulsor = 0;
+                  setupLevel(1);
+                }
               );
-            }, 850);
+            }, 350);
           }
         } else {
           drawTriquetraBackdrop(R * 0.92, 0.5);
